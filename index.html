@@ -4,12 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="De Tech — ለተማሪዎች የተዘጋጀ፣ ከስህተቱ የሚማር አማርኛ እና እንግሊዝኛ AI የጥናት ረዳት።" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="De Tech" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
   <title>De Tech — Student AI That Learns From Mistakes</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -99,12 +93,6 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Install App (PWA) -->
-        <button id="install-app-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1 transition-colors" title="Install as mobile app / እንደ አፕ ጫን" aria-label="Install app">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline" data-i18n="installBtn">አፕ ጫን</span>
-        </button>
-
         <!-- Language Toggle -->
         <button id="lang-toggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition-colors" title="Switch language / ቋንቋ ቀይር" aria-label="Toggle language">
           EN / አማ
@@ -431,9 +419,6 @@
           starterLabel: 'እነዚህን ጥያቄዎች ይሞክሩ (ቢጫዎቹን ያርሙ!)፦',
           inputPlaceholder: 'በአማርኛ ወይም በእንግሊዝኛ ጥያቄ ይጠይቁ...',
           askBtn: 'ጠይቅ',
-          installBtn: 'አፕ ጫን',
-          installHint: 'በስልክ ላይ ለመጫን የብራውዘሩን ⋮ ምናሌ ተጭነው «Add to Home Screen» ይምረጡ!',
-          installDone: 'De Tech እንደ አፕ ተጭኗል!',
           footerNote: 'De Tech ያስተማሩትን ሁሉ በብራውዘርዎ ውስጥ ስለሚያስቀምጥ ያለ ኢንተርኔትም ሁሉንም ትምህርት ያስታውሳል።',
           kpiLearned: 'የተማረው ስህተት',
           kpiLearnedSub: 'የተቀመጡ እርማቶች',
@@ -514,9 +499,6 @@
           starterLabel: 'Try asking De Tech (challenge the amber ones!):',
           inputPlaceholder: 'Ask in Amharic or English (Math, Science, History, CS)...',
           askBtn: 'Ask',
-          installBtn: 'Install',
-          installHint: 'To install on your phone, tap browser menu ⋮ and choose “Add to Home Screen”!',
-          installDone: 'De Tech app installed!',
           footerNote: 'Interactive local simulation — De Tech stores your corrections inside your browser so it remembers every lesson offline.',
           kpiLearned: 'Mistakes Learned',
           kpiLearnedSub: 'Saved corrections active',
@@ -655,6 +637,160 @@
         },
 
         // --- Communication Skills & Truths ---
+        {
+          id: 'k-how-are-you-reply',
+          question: 'ደህና ነኝ',
+          questionEn: 'I am fine',
+          keywords: ['ደህና ነኝ', 'ጥሩ ነኝ', 'አሪፍ ነኝ', 'i am fine', 'im fine', "i'm fine", 'i am good', 'im good', "i'm good", 'doing well'],
+          subject: 'Amharic',
+          answerAm: 'ደስ የሚል ዜና ነው! ሁሌም ደህና እንዲሆኑ እመኛለሁ። ዛሬ በጥናትዎ ወይስ በሌላ ሐሳብ ልረዳዎት?',
+          answerEn: "That's great to hear! I'm glad you're doing well. What would you like to study or talk about today?",
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-what-doing',
+          question: 'ምን እየሰራህ ነው?',
+          questionEn: 'What are you doing?',
+          keywords: ['ምን እየሰራህ', 'ምን እየሰራሽ', 'what are you doing', 'what r u doing', 'whats up', "what's up", 'ምን አለ'],
+          subject: 'Amharic',
+          answerAm: 'አሁን እርስዎን ለመርዳት እና አዳዲስ እውቀቶችን ለመማር ዝግጁ ሆኜ እየጠበቅኩ ነው! እርስዎስ ምን እየሰሩ ነው?',
+          answerEn: "Right now I'm waiting to help you study and learn new things! What are you working on today?",
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-bye',
+          question: 'ደህና ሁን',
+          questionEn: 'Goodbye',
+          keywords: ['ደህና ሁን', 'ደህና ሁኚ', 'ቻው', 'ባይ', 'goodbye', 'bye', 'see you', 'good night', 'ደህና እደር'],
+          subject: 'Amharic',
+          answerAm: 'ደህና ሁኑ! መልካም ጊዜ እና ውጤታማ ጥናት ይሁንልዎ። ሲፈልጉኝ ሁሌም እዚህ ነኝ!',
+          answerEn: 'Goodbye! Have a great day and keep up the great studying. Come back anytime you need me!',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-sad',
+          question: 'አዝኛለሁ / ከፍቶኛል',
+          questionEn: 'I feel sad',
+          keywords: ['አዝኛለሁ', 'ከፍቶኛል', 'ተከፍቻለሁ', 'ተናድጃለሁ', 'i am sad', 'im sad', 'feeling sad', 'angry', 'upset'],
+          subject: 'General',
+          answerAm: 'በዚህ ስሜት ውስጥ ስላሉ አዝኛለሁ። አንድ ጠቃሚ እውነት ልንገርዎት፦ **ሁሉም ከባድ ቀን ያልፋል።** በጥልቀት 3 ጊዜ ይተንፍሱ፣ ከሚያምኑት ጓደኛ ወይም ቤተሰብ ጋር ይነጋገሩ፤ ከፈለጉም እዚህ ከእኔ ጋር መወያየት ይችላሉ።',
+          answerEn: "I'm sorry you're feeling down. Remember this truth: **tough days always pass.** Take 3 slow deep breaths, talk to a trusted friend or family member, and know I'm always here to listen or distract you with something fun.",
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-happy',
+          question: 'ደስ ብሎኛል',
+          questionEn: 'I am happy',
+          keywords: ['ደስ ብሎኛል', 'ደስተኛ ነኝ', 'i am happy', 'im happy', 'so happy', 'excited'],
+          subject: 'Amharic',
+          answerAm: 'በጣም ደስ ይላል! ደስታዎን አብሬዎት እጋራለሁ 🎉 — ምን አስደሰተዎት? ያጋሩኝ!',
+          answerEn: "That makes me so happy to hear! 🎉 Tell me what made your day great!",
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-tired',
+          question: 'ደክሞኛል / ሰልችቶኛል',
+          questionEn: 'I am tired or bored',
+          keywords: ['ደክሞኛል', 'ሰልችቶኛል', 'i am tired', 'im tired', 'bored', 'i am bored', 'im bored'],
+          subject: 'General',
+          answerAm: 'ትንሽ እረፍት ያስፈልግዎታል! 5–10 ደቂቃ ዘና ይበሉ፣ ውሃ ይጠጡ፣ ወይም **ልምምድ ፈተና (Quiz)** ውስጥ ገብተው አእምሮዎን በቀላል ጨዋታ ያድሱ!',
+          answerEn: 'Sounds like a quick break would help! Drink a glass of water, stretch for 5 minutes, or jump into the **Practice Quiz** tab to refresh your mind.',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-smart',
+          question: 'ጎበዝ ነህ',
+          questionEn: 'You are smart',
+          keywords: ['ጎበዝ ነህ', 'በጣም ጥሩ', 'ምርጥ ነህ', 'you are smart', 'good job', 'nice', 'awesome', 'love you', 'cool'],
+          subject: 'Amharic',
+          answerAm: 'በጣም አመሰግናለሁ! ይህን ሁሉ የምችለው እርስዎ **ስታስተምሩኝ እና ስታርሙኝ** ነው። አብረን የበለጠ እንድንሻሻል እንቀጥል!',
+          answerEn: 'Thank you so much! I only get smarter because **you keep teaching and correcting me**. Let’s keep learning together!',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-dont-understand',
+          question: 'አልገባኝም',
+          questionEn: "I don't understand",
+          keywords: ['አልገባኝም', 'ግራ ገባኝ', "don't understand", 'dont understand', 'confused', 'help me', 'እርዳኝ'],
+          subject: 'General',
+          answerAm: 'ምንም ችግር የለም—አብረን ቀላል አድርገን እንየው! የትኛው ቃል ወይም ጥያቄ እንዳልገባዎት በአጭሩ ይጻፉልኝ፣ ደረጃ በደረጃ አስረዳዎታለሁ።',
+          answerEn: "No worries at all — let's break it down simply! Tell me which exact word or question feels confusing, and we'll go step by step.",
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-true-friend',
+          question: 'እውነተኛ ጓደኛ ማለት ምን ማለት ነው?',
+          questionEn: 'What is a true friend?',
+          keywords: ['እውነተኛ ጓደኛ', 'ጥሩ ጓደኛ', 'true friend', 'real friend', 'good friend', 'friendship'],
+          subject: 'General',
+          answerAm: 'እውነተኛ ጓደኛ ማለት፦\n• በደስታ ብቻ ሳይሆን **በችግር ጊዜም** ከጎንህ የሚቆም\n• ስትሳሳት በአክብሮት **እውነቱን የሚነግርህ**\n• ሚስጥርህን የሚጠብቅ እና ለእድገትህ የሚደሰት ሰው ነው።',
+          answerEn: 'A true friend is someone who:\n• Stands by you in **hard times**, not just easy ones\n• Tells you the **truth with kindness** when you slip up\n• Keeps your trust and cheers when you succeed.',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-respect',
+          question: 'ሰዎችን እንዴት ማክበር እችላለሁ?',
+          questionEn: 'How do I respect others?',
+          keywords: ['ማክበር', 'ክብር', 'respect', 'polite', 'manners', 'ጨዋ'],
+          subject: 'General',
+          answerAm: 'አክብሮት በትናንሽ ድርጊቶች ይታያል፦ ሰዎች ሲናገሩ **በትኩረት ማዳመጥ**፣ **«እባክህ/እባክሽ» እና «አመሰግናለሁ»** ማለት፣ ሌሎችን ከጀርባቸው አለመተቸት እና የተለየ ሐሳብ ቢኖራቸውም በሰላም መቀበል።',
+          answerEn: 'Respect shows in everyday habits: **listening without interrupting**, saying **“please” and “thank you”**, avoiding gossip, and staying kind even when you disagree.',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-teamwork',
+          question: 'በቡድን አብሮ መስራት እንዴት ይሳካል?',
+          questionEn: 'How do I work well in a team?',
+          keywords: ['ቡድን', 'አብሮ መስራት', 'team', 'teamwork', 'group work'],
+          subject: 'General',
+          answerAm: 'ጥሩ የቡድን ስራ ቁልፉ **ግልጽ መግባባት፣ ኃላፊነትን መካፈል እና የሁሉንም ሐሳብ ማዳመጥ** ነው። አንዳችን ሌላችንን ስንደግፍ ውጤቱ የሁሉም ይሆናል!',
+          answerEn: 'Great teamwork comes down to **clear communication, sharing tasks fairly, and valuing everyone’s ideas**. When we lift each other up, the whole team wins!',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-confidence',
+          question: 'በራስ መተማመንን እንዴት ማሳደግ እችላለሁ?',
+          questionEn: 'How do I build confidence?',
+          keywords: ['በራስ መተማመን', 'ፍርሃት', 'confidence', 'shy', 'nervous'],
+          subject: 'General',
+          answerAm: 'በራስ መተማመን የሚገነባው **ትናንሽ እርምጃዎችን በመውሰድ** ነው፦\n1. እራስህን ከሌሎች ጋር ሳይሆን **ከትላንቱ እራስህ** ጋር አወዳድር።\n2. በየቀኑ አንድ ትንሽ አዲስ ነገር ሞክር።\n3. ስህተትህን እንደ ሽንፈት ሳይሆን እንደ **ልምምድ** እየው።',
+          answerEn: 'Confidence grows through **small daily wins**:\n1. Compare yourself only to **yesterday’s you**.\n2. Practice speaking or trying one small new thing every day.\n3. Treat mistakes as **practice**, never as failure.',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-joke',
+          question: 'ቀልድ ንገረኝ',
+          questionEn: 'Tell me a joke',
+          keywords: ['ቀልድ', 'አስቀኝ', 'joke', 'funny'],
+          subject: 'General',
+          answerAm: 'አንድ ተማሪ ለአስተማሪው፡ «መምህር፣ ላልሰራሁት ስራ ትቀጡኛላችሁ?» አለ። መምህሩም፡ «በፍጹም!» አሉት። ተማሪውም፡ «እሺ እንግዲህ የቤት ስራዬን አልሰራሁም!» 😄',
+          answerEn: 'A student asked his teacher: “Would you punish me for something I didn’t do?” The teacher said: “Of course not!” The student smiled: “Great — I didn’t do my homework!” 😄',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
+        {
+          id: 'k-advice',
+          question: 'ምክር ስጠኝ',
+          questionEn: 'Give me advice',
+          keywords: ['ምክር', 'advice', 'tip', 'life advice'],
+          subject: 'General',
+          answerAm: 'ዛሬ ልሰጥዎት የምችለው ምርጥ ምክር፦ **ትኩረትዎን ከወሬ ይልቅ በትምህርትዎና በትልቅ ሕልምዎ ላይ ያድርጉ፣ ሰዎችን ያክብሩ፣ ከስህተትዎም በፍጥነት ይማሩ።**',
+          answerEn: 'My best advice for today: **focus your energy on learning and building your future, treat people kindly, and learn fast from every mistake.**',
+          hasStarterMistake: false,
+          suggestedHint: ''
+        },
         {
           id: 'k-how-communicate',
           question: 'ከሰዎች ጋር በጥሩ ሁኔታ እንዴት መግባባት እችላለሁ?',
@@ -1003,6 +1139,21 @@
         const normQ = normalizeText(userQuestion);
         const qTokens = normQ.split(' ').filter(tok => tok.length >= 2);
         const replyInAmharic = detectAmharic(userQuestion) || state.lang === 'am';
+
+        // 0. Dynamic Name Introduction ("My name is ..." / "ስሜ ... ነው")
+        const amName = userQuestion.match(/ስሜ\s+([^\s.,!?]+)/i);
+        const enName = userQuestion.match(/(?:my name is|call me)\s+([A-Za-z]+)/i);
+        if ((amName && amName[1] && !['ማን', 'ምን'].includes(amName[1])) || (enName && enName[1])) {
+          const userName = (amName ? amName[1] : enName[1]).trim();
+          return {
+            text: replyInAmharic
+              ? `ስለተዋወቅን በጣም ደስ ብሎኛል **${userName}**! እኔ **De Tech** ነኝ — ዛሬ ምን አብረን እንማር ወይም እንወያይ?`
+              : `Nice to meet you, **${userName}**! I'm **De Tech** — what would you like to learn or talk about today?`,
+            subject: replyInAmharic ? 'Amharic' : 'General',
+            source: 'base',
+            matchedQuestion: userQuestion
+          };
+        }
 
         // 1. Check learned memory first
         let bestLearned = null;
@@ -1713,29 +1864,6 @@
           resetModal.classList.remove('flex');
           showToast(t('toastReset'), 'rose');
         });
-
-        // PWA Install Prompt & Service Worker
-        let deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredPrompt = e;
-        });
-        window.addEventListener('appinstalled', () => {
-          deferredPrompt = null;
-          showToast(t('installDone'), 'emerald');
-        });
-        document.getElementById('install-app-btn')?.addEventListener('click', async () => {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-          } else {
-            showToast(t('installHint'), 'indigo');
-          }
-        });
-        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-          navigator.serviceWorker.register('sw.js').catch(() => {});
-        }
 
         lucide.createIcons();
       }
