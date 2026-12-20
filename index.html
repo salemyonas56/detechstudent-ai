@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="De Tech — ለተማሪዎች የተዘጋጀ፣ ከስህተቱ የሚማር አማርኛ እና እንግሊዝኛ AI የጥናት ረዳት።" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="De Tech" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
   <title>De Tech — Student AI That Learns From Mistakes</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -93,6 +99,12 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Install App (PWA) -->
+        <button id="install-app-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1 transition-colors" title="Install as mobile app / እንደ አፕ ጫን" aria-label="Install app">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-i18n="installBtn">አፕ ጫን</span>
+        </button>
+
         <!-- Language Toggle -->
         <button id="lang-toggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition-colors" title="Switch language / ቋንቋ ቀይር" aria-label="Toggle language">
           EN / አማ
@@ -419,6 +431,9 @@
           starterLabel: 'እነዚህን ጥያቄዎች ይሞክሩ (ቢጫዎቹን ያርሙ!)፦',
           inputPlaceholder: 'በአማርኛ ወይም በእንግሊዝኛ ጥያቄ ይጠይቁ...',
           askBtn: 'ጠይቅ',
+          installBtn: 'አፕ ጫን',
+          installHint: 'በስልክ ላይ ለመጫን የብራውዘሩን ⋮ ምናሌ ተጭነው «Add to Home Screen» ይምረጡ!',
+          installDone: 'De Tech እንደ አፕ ተጭኗል!',
           footerNote: 'De Tech ያስተማሩትን ሁሉ በብራውዘርዎ ውስጥ ስለሚያስቀምጥ ያለ ኢንተርኔትም ሁሉንም ትምህርት ያስታውሳል።',
           kpiLearned: 'የተማረው ስህተት',
           kpiLearnedSub: 'የተቀመጡ እርማቶች',
@@ -499,6 +514,9 @@
           starterLabel: 'Try asking De Tech (challenge the amber ones!):',
           inputPlaceholder: 'Ask in Amharic or English (Math, Science, History, CS)...',
           askBtn: 'Ask',
+          installBtn: 'Install',
+          installHint: 'To install on your phone, tap browser menu ⋮ and choose “Add to Home Screen”!',
+          installDone: 'De Tech app installed!',
           footerNote: 'Interactive local simulation — De Tech stores your corrections inside your browser so it remembers every lesson offline.',
           kpiLearned: 'Mistakes Learned',
           kpiLearnedSub: 'Saved corrections active',
@@ -1695,6 +1713,29 @@
           resetModal.classList.remove('flex');
           showToast(t('toastReset'), 'rose');
         });
+
+        // PWA Install Prompt & Service Worker
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          showToast(t('installDone'), 'emerald');
+        });
+        document.getElementById('install-app-btn')?.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+          } else {
+            showToast(t('installHint'), 'indigo');
+          }
+        });
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
 
         lucide.createIcons();
       }
