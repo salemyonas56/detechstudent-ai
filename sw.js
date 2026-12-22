@@ -1,4 +1,4 @@
-const CACHE_NAME = 'detech-pwa-v6';
+const CACHE_NAME = 'detech-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,6 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Network-First: always pull latest version when online; fall back to cache when offline!
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
