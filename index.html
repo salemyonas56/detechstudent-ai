@@ -93,6 +93,12 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Online/Offline AI Mode Button -->
+        <button id="ai-settings-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors" title="Online AI / Offline Mode" aria-label="AI Mode Settings">
+          <span id="net-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="net-label" class="hidden sm:inline">Online</span>
+        </button>
+
         <!-- Language Toggle -->
         <button id="lang-toggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition-colors" title="Switch language / ቋንቋ ቀይር" aria-label="Toggle language">
           EN / አማ
@@ -377,6 +383,53 @@
   </div>
 
   <!-- Reset Confirmation Modal -->
+  <!-- Online AI Settings Modal (BYO API Keys — stored privately in browser localStorage) -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="ai-modal-title" class="text-sm font-bold text-slate-900 dark:text-slate-100">Online AI እና Offline ሁኔታ</h3>
+          <p id="ai-modal-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">ቁልፎችህ የሚቀመጡት በራስህ ብራውዘር ብቻ ነው (GitHub ላይ አይላኩም)።</p>
+        </div>
+        <button id="ai-modal-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label id="ai-mode-label" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">የመልስ ምንጭ (Online ሲሆን)</label>
+          <select id="ai-provider-select" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60">
+            <option value="auto">Auto (Gemini → ChatGPT → Offline)</option>
+            <option value="both">Both (Gemini + ChatGPT በአንድ ጊዜ)</option>
+            <option value="gemini">Gemini ብቻ (Offline Fallback)</option>
+            <option value="openai">ChatGPT ብቻ (Offline Fallback)</option>
+            <option value="offline">Offline ብቻ (Local Browser Brain)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Google Gemini API Key <span class="font-normal text-emerald-600 dark:text-emerald-400">(ነፃ)</span>
+          </label>
+          <input id="ai-gemini-key" type="password" autocomplete="off" placeholder="AIza..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">ነፃ የGemini ቁልፍ ከGoogle AI Studio አግኝ ↗</a>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            OpenAI (ChatGPT) API Key <span class="font-normal text-slate-400">(አማራጭ)</span>
+          </label>
+          <input id="ai-openai-key" type="password" autocomplete="off" placeholder="sk-..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+        </div>
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+          <span id="ai-offline-note">ኢንተርኔት ሲጠፋ ወይም ቁልፍ ካልገባ፣ De Tech ራሱ ወዲያውኑ ወደ <strong>Offline Browser Brain</strong> (ሒሳብ፣ አማርኛ፣ እንግሊዝኛ፣ ሳይንስ እና የተማሩ እርማቶች) ይመለሳል።</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="ai-clear-keys" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">ቁልፎች አጥፋ</button>
+          <button id="ai-save-keys" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-sm">አስቀምጥ (Save)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 animate-in">
       <div class="flex items-center gap-3 mb-3">
@@ -1761,7 +1814,85 @@
         container.scrollTop = container.scrollHeight;
       }
 
-      function handleAsk(rawText) {
+      const AI_CFG_KEY = 'detech_ai_config_v1';
+      function loadAIConfig() {
+        try {
+          const raw = localStorage.getItem(AI_CFG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { provider: 'auto', geminiKey: '', openaiKey: '' };
+      }
+      function saveAIConfig(cfg) {
+        try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      }
+      function updateNetworkBadge() {
+        const dot = document.getElementById('net-dot');
+        const lbl = document.getElementById('net-label');
+        const btn = document.getElementById('ai-settings-btn');
+        if (!dot || !lbl || !btn) return;
+        const online = navigator.onLine;
+        const cfg = loadAIConfig();
+        const hasKey = !!(cfg.geminiKey || cfg.openaiKey) && cfg.provider !== 'offline';
+        if (online && hasKey) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          lbl.textContent = state.lang === 'am' ? 'Online AI' : 'Online AI';
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors';
+        } else if (online) {
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+          lbl.textContent = 'Online';
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-bold transition-colors';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          lbl.textContent = 'Offline';
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors';
+        }
+      }
+
+      async function askGeminiAPI(question, apiKey, replyInAmharic) {
+        const sys = replyInAmharic
+          ? 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely in Amharic (or the language of the question).'
+          : 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely.';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: sys + '\n\nQuestion: ' + question }] }]
+          })
+        });
+        if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty Gemini response');
+        return text.trim();
+      }
+
+      async function askOpenAIAPI(question, apiKey, replyInAmharic) {
+        const sys = replyInAmharic
+          ? 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely in Amharic (or the language of the question).'
+          : 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely.';
+        const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: sys },
+              { role: 'user', content: question }
+            ]
+          })
+        });
+        if (!resp.ok) throw new Error('OpenAI API error ' + resp.status);
+        const data = await resp.json();
+        const text = data?.choices?.[0]?.message?.content;
+        if (!text) throw new Error('Empty OpenAI response');
+        return text.trim();
+      }
+
+      async function handleAsk(rawText) {
         const question = (rawText || '').trim();
         if (!question) return;
 
@@ -1790,23 +1921,85 @@
         container.appendChild(typing);
         container.scrollTop = container.scrollHeight;
 
+        const localRes = findAnswer(question);
+        const cfg = loadAIConfig();
+        const replyInAmharic = detectAmharic(question) || state.lang === 'am';
+        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && (cfg.geminiKey || cfg.openaiKey) && localRes.source !== 'learned' && localRes.source !== 'starter-flaw';
+
+        if (wantOnlineAI) {
+          const parts = [];
+          try {
+            if (cfg.provider === 'both') {
+              const jobs = [];
+              if (cfg.geminiKey) jobs.push(askGeminiAPI(question, cfg.geminiKey, replyInAmharic).then(ans => `**Gemini:**\n${ans}`).catch(() => ''));
+              if (cfg.openaiKey) jobs.push(askOpenAIAPI(question, cfg.openaiKey, replyInAmharic).then(ans => `**ChatGPT:**\n${ans}`).catch(() => ''));
+              const out = (await Promise.all(jobs)).filter(Boolean);
+              parts.push(...out);
+            } else if (cfg.provider === 'openai' && cfg.openaiKey) {
+              const ans = await askOpenAIAPI(question, cfg.openaiKey, replyInAmharic);
+              parts.push(`**ChatGPT (Online):**\n${ans}`);
+            } else if (cfg.provider === 'gemini' && cfg.geminiKey) {
+              const ans = await askGeminiAPI(question, cfg.geminiKey, replyInAmharic);
+              parts.push(`**Gemini (Online):**\n${ans}`);
+            } else {
+              // auto mode: try Gemini first, then ChatGPT
+              if (cfg.geminiKey) {
+                try {
+                  const ans = await askGeminiAPI(question, cfg.geminiKey, replyInAmharic);
+                  parts.push(`**Gemini (Online):**\n${ans}`);
+                } catch (e) {}
+              }
+              if (parts.length === 0 && cfg.openaiKey) {
+                try {
+                  const ans = await askOpenAIAPI(question, cfg.openaiKey, replyInAmharic);
+                  parts.push(`**ChatGPT (Online):**\n${ans}`);
+                } catch (e) {}
+              }
+            }
+          } catch (e) {}
+
+          document.getElementById('typing-indicator')?.remove();
+          if (parts.length > 0) {
+            state.messages.push({
+              id: 'a-' + Date.now(),
+              role: 'ai',
+              text: parts.join('\n\n---\n\n'),
+              questionRef: question,
+              subject: replyInAmharic ? 'Amharic' : 'General',
+              source: 'base',
+              suggestedHint: '',
+              helpfulGiven: false,
+              timestamp: Date.now()
+            });
+            saveState();
+            renderChat();
+            return;
+          }
+        }
+
+        // Offline / fallback to built-in browser brain (Math + All Subjects + Learned Corrections)
         setTimeout(() => {
           document.getElementById('typing-indicator')?.remove();
-          const res = findAnswer(question);
+          let finalText = localRes.text;
+          if (localRes.source === 'unknown' && navigator.onLine) {
+            finalText += replyInAmharic
+              ? '\n\nኢንተርኔት አለህ! ከላይ ያለውን **Online** ቁልፍ ነክተህ ነፃ የ **Gemini** ወይም **ChatGPT** API ቁልፍ ብታስገባ ማንኛውንም ጥያቄ በቀጥታ ይመልስልሃል።'
+              : '\n\nYou\'re online! Tap the **Online** button above to add a free **Gemini** or **ChatGPT** API key for live answers.';
+          }
           state.messages.push({
             id: 'a-' + Date.now(),
             role: 'ai',
-            text: res.text,
-            questionRef: res.matchedQuestion || question,
-            subject: res.subject,
-            source: res.source,
-            suggestedHint: res.suggestedHint || '',
+            text: finalText,
+            questionRef: localRes.matchedQuestion || question,
+            subject: localRes.subject,
+            source: localRes.source,
+            suggestedHint: localRes.suggestedHint || '',
             helpfulGiven: false,
             timestamp: Date.now()
           });
           saveState();
           renderChat();
-        }, 380);
+        }, 320);
       }
 
       function openCorrectionModal({ question = '', oldAnswer = '', subject = 'Amharic', suggestedHint = '', isManual = false }) {
@@ -2205,6 +2398,54 @@
         init();
         const ccBtn = document.getElementById('clear-chat-only-btn');
         if (ccBtn) ccBtn.addEventListener('click', clearChatOnly);
+
+        const aiModal = document.getElementById('ai-modal');
+        const aiBtn = document.getElementById('ai-settings-btn');
+        const aiClose = document.getElementById('ai-modal-close');
+        const aiSave = document.getElementById('ai-save-keys');
+        const aiClear = document.getElementById('ai-clear-keys');
+        const provSel = document.getElementById('ai-provider-select');
+        const gemInput = document.getElementById('ai-gemini-key');
+        const oaiInput = document.getElementById('ai-openai-key');
+
+        function openAIModal() {
+          const cfg = loadAIConfig();
+          provSel.value = cfg.provider || 'auto';
+          gemInput.value = cfg.geminiKey || '';
+          oaiInput.value = cfg.openaiKey || '';
+          aiModal.classList.remove('hidden');
+          aiModal.classList.add('flex');
+        }
+        function closeAIModal() {
+          aiModal.classList.add('hidden');
+          aiModal.classList.remove('flex');
+        }
+
+        if (aiBtn) aiBtn.addEventListener('click', openAIModal);
+        if (aiClose) aiClose.addEventListener('click', closeAIModal);
+        if (aiModal) aiModal.addEventListener('click', (e) => { if (e.target === aiModal) closeAIModal(); });
+        if (aiSave) aiSave.addEventListener('click', () => {
+          saveAIConfig({
+            provider: provSel.value,
+            geminiKey: gemInput.value.trim(),
+            openaiKey: oaiInput.value.trim()
+          });
+          updateNetworkBadge();
+          closeAIModal();
+          showToast(state.lang === 'am' ? 'የAI ቅንብር በብራውዘርህ ተቀምጧል!' : 'AI settings saved locally!', 'emerald');
+        });
+        if (aiClear) aiClear.addEventListener('click', () => {
+          saveAIConfig({ provider: 'offline', geminiKey: '', openaiKey: '' });
+          gemInput.value = '';
+          oaiInput.value = '';
+          provSel.value = 'offline';
+          updateNetworkBadge();
+          showToast(state.lang === 'am' ? 'ቁልፎቹ ጸድተዋል (Offline ሁኔታ)' : 'Keys cleared (Offline mode)', 'indigo');
+        });
+
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+        updateNetworkBadge();
       });
     })();
   </script>
