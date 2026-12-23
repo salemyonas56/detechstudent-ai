@@ -328,7 +328,7 @@
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-indigo-500/10 via-white to-emerald-500/10 dark:from-indigo-950/60 dark:via-slate-900 dark:to-emerald-950/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-base sm:text-lg font-bold tracking-tight">የኢትዮጵያ ዲጂታል ቤተ-መጽሐፍት (Grades 1–12)</h2>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">32 PDF መጽሐፍት እና 60 የፈተና ጥያቄዎች — ሁሉም ከ De Tech AI ጋር ተያይዘዋል!</p>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">32 PDF መጽሐፍት እና 60 የፈተና ጥያቄዎች — <a href="https://kehulum.com/student-textbook/new" target="_blank" rel="noopener noreferrer" class="underline text-indigo-600 dark:text-indigo-400">Kehulum</a> · <a href="https://ethiopiatemari.com/textbooks?category_id=2" target="_blank" rel="noopener noreferrer" class="underline text-indigo-600 dark:text-indigo-400">EthiopiaTemari</a></p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="lib-sub-books" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">📚 መጽሐፍት (32)</button>
@@ -1325,48 +1325,48 @@
       // --- ETHIOPIAN DIGITAL LIBRARY (Grades 1–12 Books + 60 Quiz Questions) ---
       const LIB_BOOKS_DATA = [
             // 1-4 ክፍል
-            { grade: "1-4", title: "4ኛ ክፍል ሂሳብ (Grade 4 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "1-4", title: "1ኛ - 3ኛ ክፍል መጽሐፍት (Grades 1-3)", desc: "የመጀመሪያ ደረጃ መጽሐፍት ቋት", link: "https://fetena.net" },
+            { grade: "1-4", title: "4ኛ ክፍል ሂሳብ (Grade 4 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "1-4", title: "1ኛ - 3ኛ ክፍል መጽሐፍት (Grades 1-3)", desc: "የመጀመሪያ ደረጃ መጽሐፍት ቋት", link: "https://kehulum.com/student-textbook/new" },
             
             // 5-8 ክፍል
-            { grade: "5-8", title: "5ኛ ክፍል አካባቢ ሳይንስ (Grade 5 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "5-8", title: "6ኛ ክፍል አካባቢ ሳይንስ (Grade 6 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "5-8", title: "7ኛ ክፍል አጠቃላይ ሳይንስ (Grade 7 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "5-8", title: "8ኛ ክፍል አጠቃላይ ሳይንስ (Grade 8 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "5-8", title: "8ኛ ክፍል ህብረተሰብ (Grade 8 Social Studies)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "5-8", title: "5ኛ ክፍል አካባቢ ሳይንስ (Grade 5 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "5-8", title: "6ኛ ክፍል አካባቢ ሳይንስ (Grade 6 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "5-8", title: "7ኛ ክፍል አጠቃላይ ሳይንስ (Grade 7 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "5-8", title: "8ኛ ክፍል አጠቃላይ ሳይንስ (Grade 8 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "5-8", title: "8ኛ ክፍል ህብረተሰብ (Grade 8 Social Studies)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
 
             // 9ኛ ክፍል
-            { grade: "9", title: "9ኛ ክፍል ባዮሎጂ (Grade 9 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ባዮሎጂ (Grade 9 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
             { grade: "9", title: "9ኛ ክፍል ፊዚክስ (Grade 9 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://ethiobookreview.com" },
-            { grade: "9", title: "9ኛ ክፍል ኬሚስትሪ (Grade 9 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "9", title: "9ኛ ክፍል ሂሳብ (Grade 9 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "9", title: "9ኛ ክፍል እንግሊዝኛ (Grade 9 English)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://moe.gov.et" },
-            { grade: "9", title: "9ኛ ክፍል አማርኛ (Grade 9 Amharic)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "9", title: "9ኛ ክፍል ጂኦግራፊ (Grade 9 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "9", title: "9ኛ ክፍል ታሪክ (Grade 9 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "9", title: "9ኛ ክፍል ዜግነት (Grade 9 Citizenship)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "9", title: "9ኛ ክፍል ኢኮኖሚክስ (Grade 9 Economics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "9", title: "9ኛ ክፍል ኬሚስትሪ (Grade 9 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል ሂሳብ (Grade 9 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል እንግሊዝኛ (Grade 9 English)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል አማርኛ (Grade 9 Amharic)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል ጂኦግራፊ (Grade 9 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል ታሪክ (Grade 9 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል ዜግነት (Grade 9 Citizenship)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል ኢኮኖሚክስ (Grade 9 Economics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
 
             // 10ኛ ክፍል
-            { grade: "10", title: "10ኛ ክፍል ባዮሎጂ (Grade 10 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "10", title: "10ኛ ክፍል ፊዚክስ (Grade 10 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "10", title: "10ኛ ክፍል ኬሚስትሪ (Grade 10 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "10", title: "10ኛ ክፍል ሂሳብ (Grade 10 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "10", title: "10ኛ ክፍል ባዮሎጂ (Grade 10 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://www.ethiobookreview.com/assets/txt-books/ethiopian-grade-10-biology-student-text-book.pdf" },
+            { grade: "10", title: "10ኛ ክፍል ፊዚክስ (Grade 10 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "10", title: "10ኛ ክፍል ኬሚስትሪ (Grade 10 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "10", title: "10ኛ ክፍል ሂሳብ (Grade 10 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
 
             // 11ኛ ክፍል
-            { grade: "11", title: "11ኛ ክፍል ባዮሎጂ (Grade 11 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "11", title: "11ኛ ክፍል ፊዚክስ (Grade 11 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "11", title: "11ኛ ክፍል ኬሚስትሪ (Grade 11 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "11", title: "11ኛ ክፍል ታሪክ (Grade 11 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "11", title: "11ኛ ክፍል IT (Grade 11 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
+            { grade: "11", title: "11ኛ ክፍል ባዮሎጂ (Grade 11 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "11", title: "11ኛ ክፍል ፊዚክስ (Grade 11 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "11", title: "11ኛ ክፍል ኬሚስትሪ (Grade 11 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "11", title: "11ኛ ክፍል ታሪክ (Grade 11 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "11", title: "11ኛ ክፍል IT (Grade 11 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
 
             // 12ኛ ክፍል
-            { grade: "12", title: "12ኛ ክፍል ፊዚክስ (Grade 12 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "12", title: "12ኛ ክፍል ኬሚስትሪ (Grade 12 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "12", title: "12ኛ ክፍል ሂሳብ (Grade 12 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "12", title: "12ኛ ክፍል ጂኦግራፊ (Grade 12 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "12", title: "12ኛ ክፍል IT (Grade 12 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" },
-            { grade: "12", title: "12ኛ ክፍል ግብርና (Grade 12 Agriculture)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://fetena.net" }
+            { grade: "12", title: "12ኛ ክፍል ፊዚክስ (Grade 12 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "12", title: "12ኛ ክፍል ኬሚስትሪ (Grade 12 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "12", title: "12ኛ ክፍል ሂሳብ (Grade 12 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "12", title: "12ኛ ክፍል ጂኦግራፊ (Grade 12 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "12", title: "12ኛ ክፍል IT (Grade 12 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "12", title: "12ኛ ክፍል ግብርና (Grade 12 Agriculture)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" }
         ];
       const LIB_QUIZ60_DATA = [
             // Biology (1-10)
