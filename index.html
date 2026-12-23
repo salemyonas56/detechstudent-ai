@@ -470,7 +470,7 @@
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Google Gemini API Key <span class="font-normal text-emerald-600 dark:text-emerald-400">(ነፃ)</span>
           </label>
-          <input id="ai-gemini-key" type="password" autocomplete="off" placeholder="AIza..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+          <input id="ai-gemini-key" type="password" autocomplete="off" placeholder="AIza... / AQ..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">ነፃ የGemini ቁልፍ ከGoogle AI Studio አግኝ ↗</a>
         </div>
         <div>
@@ -2192,19 +2192,30 @@ ${q.exp}`,
         const sys = replyInAmharic
           ? 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely in Amharic (or the language of the question).'
           : 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely.';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: sys + '\n\nQuestion: ' + question }] }]
-          })
-        });
-        if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
-        const data = await resp.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('Empty Gemini response');
-        return text.trim();
+        const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+        let lastErr = null;
+        for (const model of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: sys + '\n\nQuestion: ' + question }] }]
+              })
+            });
+            if (!resp.ok) {
+              lastErr = new Error(model + ' HTTP ' + resp.status);
+              continue;
+            }
+            const data = await resp.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text && text.trim()) return text.trim();
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error('Gemini API unavailable');
       }
 
       async function askOpenAIAPI(question, apiKey, replyInAmharic) {
