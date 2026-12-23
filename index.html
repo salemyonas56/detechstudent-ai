@@ -2153,42 +2153,53 @@ ${q.exp}`,
         }
       }
 
-      // FREE Live Online Lookup via Wikipedia (NO API key, NO credit card!)
-      async function askWikipediaFree(question, preferAmharic) {
+      // FREE Live Answer Search (Wikipedia + DuckDuckGo Instant Answer — returns clean answer text only, NO source links!)
+      async function askFreeLiveAnswer(question, preferAmharic) {
         const cleanQ = question
-          .replace(/(what is|who is|tell me about|explain|where is|when was|ምንድን ነው|ማን ነው|ስለ|ንገረኝ|አስረዳኝ|\?)/gi, '')
+          .replace(/(what is the|what is|what are|who is|who was|who invented|tell me about|explain|where is|when was|how does|how do|define|meaning of|ምንድን ነው|ማን ነው|ስለ|ንገረኝ|አስረዳኝ|የት ነው|መቼ ነው|\?)/gi, ' ')
+          .replace(/\s+/g, ' ')
           .trim();
-        if (!cleanQ || cleanQ.length < 2) return null;
+        const query = cleanQ.length >= 2 ? cleanQ : question.trim();
+        if (!query || query.length < 2) return null;
 
+        // 1. Try Wikipedia Search + Summary (Amharic first if Amharic question, then English)
         const langs = preferAmharic ? ['am', 'en'] : ['en', 'am'];
         for (const lang of langs) {
           try {
-            const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&utf8=&format=json&origin=*&srlimit=1`;
+            const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json&origin=*&srlimit=2`;
             const sResp = await fetch(searchUrl);
             if (!sResp.ok) continue;
             const sData = await sResp.json();
-            const hit = sData?.query?.search?.[0];
-            if (!hit || !hit.title) continue;
-
-            const sumUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title.replace(/ /g, '_'))}`;
-            const sumResp = await fetch(sumUrl);
-            if (!sumResp.ok) continue;
-            const sumData = await sumResp.json();
-            if (sumData?.extract && sumData.extract.length > 20) {
-              const pageUrl = sumData?.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(hit.title)}`;
-              return {
-                title: sumData.title || hit.title,
-                extract: sumData.extract,
-                url: pageUrl,
-                lang
-              };
+            const hits = sData?.query?.search || [];
+            for (const hit of hits) {
+              if (!hit?.title) continue;
+              const sumUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title.replace(/ /g, '_'))}`;
+              const sumResp = await fetch(sumUrl);
+              if (!sumResp.ok) continue;
+              const sumData = await sumResp.json();
+              if (sumData?.type === 'disambiguation') continue;
+              if (sumData?.extract && sumData.extract.trim().length > 25) {
+                return sumData.extract.trim();
+              }
             }
           } catch (e) {}
         }
+
+        // 2. Fallback: DuckDuckGo Instant Answer API (free, no key)
+        try {
+          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+          const dResp = await fetch(ddgUrl);
+          if (dResp.ok) {
+            const dData = await dResp.json();
+            const ans = dData?.AbstractText || dData?.Answer || dData?.Definition;
+            if (ans && ans.trim().length > 15) return ans.trim();
+          }
+        } catch (e) {}
+
         return null;
       }
 
-            async function askGeminiAPI(question, apiKey, replyInAmharic) {
+      async function askGeminiAPI(question, apiKey, replyInAmharic) {
         const sys = replyInAmharic
           ? 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely in Amharic (or the language of the question).'
           : 'You are De Tech, a helpful bilingual Ethiopian student tutor. Answer clearly and concisely.';
@@ -2288,22 +2299,22 @@ ${q.exp}`,
               parts.push(...out);
             } else if (cfg.provider === 'openai' && cfg.openaiKey) {
               const ans = await askOpenAIAPI(question, cfg.openaiKey, replyInAmharic);
-              parts.push(`**ChatGPT (Online):**\n${ans}`);
+              parts.push(ans);
             } else if (cfg.provider === 'gemini' && cfg.geminiKey) {
               const ans = await askGeminiAPI(question, cfg.geminiKey, replyInAmharic);
-              parts.push(`**Gemini (Online):**\n${ans}`);
+              parts.push(ans);
             } else {
               // auto mode: try Gemini first, then ChatGPT
               if (cfg.geminiKey) {
                 try {
                   const ans = await askGeminiAPI(question, cfg.geminiKey, replyInAmharic);
-                  parts.push(`**Gemini (Online):**\n${ans}`);
+                  parts.push(ans);
                 } catch (e) {}
               }
               if (parts.length === 0 && cfg.openaiKey) {
                 try {
                   const ans = await askOpenAIAPI(question, cfg.openaiKey, replyInAmharic);
-                  parts.push(`**ChatGPT (Online):**\n${ans}`);
+                  parts.push(ans);
                 } catch (e) {}
               }
             }
@@ -2328,20 +2339,16 @@ ${q.exp}`,
           }
         }
 
-        // FREE Live Online Lookup (Wikipedia + Quick Web AI Links — NO API key needed!)
+        // FREE Live Answer Search (returns real answer ONLY — no source name, no links!)
         if (localRes.source === 'unknown' && navigator.onLine && cfg.provider !== 'offline') {
           try {
-            const wiki = await askWikipediaFree(question, replyInAmharic);
-            if (wiki) {
+            const liveAns = await askFreeLiveAnswer(question, replyInAmharic);
+            if (liveAns) {
               document.getElementById('typing-indicator')?.remove();
-              const enc = encodeURIComponent(question);
-              const extraLinks = replyInAmharic
-                ? `\n\nምንጭ (Wikipedia): ${wiki.url}\nተጨማሪ በነፃ ይጠይቁ: Gemini (https://gemini.google.com/app) | Google (https://www.google.com/search?q=${enc})`
-                : `\n\nSource (Wikipedia): ${wiki.url}\nAsk more for free: Gemini (https://gemini.google.com/app) | Google (https://www.google.com/search?q=${enc})`;
               state.messages.push({
                 id: 'a-' + Date.now(),
                 role: 'ai',
-                text: `**${wiki.title} (Wikipedia Online):**\n${wiki.extract}${extraLinks}`,
+                text: liveAns,
                 questionRef: question,
                 subject: replyInAmharic ? 'Amharic' : 'General',
                 source: 'base',
@@ -2356,20 +2363,13 @@ ${q.exp}`,
           } catch (e) {}
         }
 
-        // Offline / fallback to built-in browser brain (Math + All Subjects + Books + Learned Corrections)
+        // Offline / fallback to built-in browser brain (NO external links!)
         setTimeout(() => {
           document.getElementById('typing-indicator')?.remove();
-          let finalText = localRes.text;
-          if (localRes.source === 'unknown' && navigator.onLine) {
-            const enc = encodeURIComponent(question);
-            finalText += replyInAmharic
-              ? `\n\nበነፃ ኢንተርኔት ላይ ይፈልጉ: Google (https://www.google.com/search?q=${enc}) | Gemini (https://gemini.google.com/app) | ChatGPT (https://chatgpt.com/)`
-              : `\n\nAsk online for free: Google (https://www.google.com/search?q=${enc}) | Gemini (https://gemini.google.com/app) | ChatGPT (https://chatgpt.com/)`;
-          }
           state.messages.push({
             id: 'a-' + Date.now(),
             role: 'ai',
-            text: finalText,
+            text: localRes.text,
             questionRef: localRes.matchedQuestion || question,
             subject: localRes.subject,
             source: localRes.source,
@@ -2379,7 +2379,7 @@ ${q.exp}`,
           });
           saveState();
           renderChat();
-        }, 280);
+        }, 250);
       }
 
       function openCorrectionModal({ question = '', oldAnswer = '', subject = 'Amharic', suggestedHint = '', isManual = false }) {
