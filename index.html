@@ -2178,7 +2178,7 @@ ${q.exp}`,
             body: JSON.stringify({ question, lang: replyInAmharic ? 'am' : 'en' }),
             signal: ctrl.signal
           });
-          if (!resp.ok) return null;
+          if (!resp.ok) { console.warn('De Tech Worker HTTP', resp.status); return null; }
           const data = await resp.json();
           const ans = (data && data.answer ? String(data.answer) : '').trim();
           return ans || null;
@@ -2356,7 +2356,7 @@ ${q.exp}`,
         const localRes = findAnswer(question);
         const cfg = loadAIConfig();
         const replyInAmharic = detectAmharic(question) || state.lang === 'am';
-        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && localRes.source !== 'learned' && localRes.source !== 'starter-flaw';
+        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && localRes.source !== 'learned';
 
         if (wantOnlineAI) {
           const parts = [];
@@ -2414,7 +2414,7 @@ ${q.exp}`,
         }
 
         // FREE Live Answer Search (returns real answer ONLY — no source name, no links!)
-        if (localRes.source === 'unknown' && navigator.onLine && cfg.provider !== 'offline') {
+        if (localRes.source !== 'learned' && navigator.onLine && cfg.provider !== 'offline') {
           try {
             const liveAns = await askFreeLiveAnswer(question, replyInAmharic);
             if (liveAns) {
