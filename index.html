@@ -49,6 +49,9 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500/30">
 
@@ -97,6 +100,12 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- PWA Install / Download App Button -->
+        <button id="pwa-install-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors shadow-sm" title="Install De Tech App / አፕ አውርድ" aria-label="Install De Tech App">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span id="pwa-install-label" class="hidden sm:inline">አውርድ</span>
+        </button>
+
         <!-- Online/Offline AI Mode Button -->
         <button id="ai-settings-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors" title="Online AI / Offline Mode" aria-label="AI Mode Settings">
           <span id="net-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -1924,6 +1933,8 @@ ${q.exp}`,
         const tbMob = document.getElementById('tab-books-label-mobile');
         if (tbDesk) tbDesk.textContent = state.lang === 'am' ? 'መጽሐፍት' : 'Books';
         if (tbMob) tbMob.textContent = state.lang === 'am' ? 'መጽሐፍት' : 'Books';
+        const instLbl = document.getElementById('pwa-install-label');
+        if (instLbl) instLbl.textContent = state.lang === 'am' ? 'አውርድ' : 'Install';
         document.querySelectorAll('[data-i18n]').forEach(el => {
           const key = el.dataset.i18n;
           if (I18N[state.lang][key]) el.textContent = I18N[state.lang][key];
@@ -2811,6 +2822,37 @@ ${q.exp}`,
             openaiKey: oaiInput.value.trim()
           });
           updateNetworkBadge();
+
+        // PWA Service Worker + Install / Download Button
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById('pwa-install-btn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          showToast(state.lang === 'am' ? 'De Tech አፕ በተሳካ ሁኔታ ተጭኗል!' : 'De Tech app installed!', 'emerald');
+        });
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+              }
+            } else {
+              const msg = state.lang === 'am'
+                ? 'በChrome/Edge ላይ ከላይ ያለውን (⋮) ነክተህ "Install app" ወይም "Add to Home Screen" ምረጥ!'
+                : 'In Chrome/Edge, tap the menu (⋮) and choose "Install app" or "Add to Home Screen"!';
+              showToast(msg, 'indigo');
+            }
+          });
+        }
           closeAIModal();
           showToast(state.lang === 'am' ? 'የAI ቅንብር በብራውዘርህ ተቀምጧል!' : 'AI settings saved locally!', 'emerald');
         });
