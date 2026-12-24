@@ -2166,6 +2166,29 @@ ${q.exp}`,
         container.scrollTop = container.scrollHeight;
       }
 
+      // Shared free AI proxy (detech-worker-proxy) — works on all browsers without user API key
+      const WORKER_URL = 'https://de-tech.salemyonas56.workers.dev';
+      async function askWorkerAI(question, replyInAmharic) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        try {
+          const resp = await fetch(WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question, lang: replyInAmharic ? 'am' : 'en' }),
+            signal: ctrl.signal
+          });
+          if (!resp.ok) return null;
+          const data = await resp.json();
+          const ans = (data && data.answer ? String(data.answer) : '').trim();
+          return ans || null;
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       const AI_CFG_KEY = 'detech_ai_config_v1';
       function loadAIConfig() {
         try {
@@ -2333,7 +2356,7 @@ ${q.exp}`,
         const localRes = findAnswer(question);
         const cfg = loadAIConfig();
         const replyInAmharic = detectAmharic(question) || state.lang === 'am';
-        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && (cfg.geminiKey || cfg.openaiKey) && localRes.source !== 'learned' && localRes.source !== 'starter-flaw';
+        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && localRes.source !== 'learned' && localRes.source !== 'starter-flaw';
 
         if (wantOnlineAI) {
           const parts = [];
@@ -2351,8 +2374,12 @@ ${q.exp}`,
               const ans = await askGeminiAPI(question, cfg.geminiKey, replyInAmharic);
               parts.push(ans);
             } else {
-              // auto mode: try Gemini first, then ChatGPT
-              if (cfg.geminiKey) {
+              // auto mode: try shared Cloudflare Worker first (works for every browser/PC with no API key!)
+              try {
+                const wAns = await askWorkerAI(question, replyInAmharic);
+                if (wAns) parts.push(wAns);
+              } catch (e) {}
+              if (parts.length === 0 && cfg.geminiKey) {
                 try {
                   const ans = await askGeminiAPI(question, cfg.geminiKey, replyInAmharic);
                   parts.push(ans);
