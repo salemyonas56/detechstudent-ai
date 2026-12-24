@@ -51,7 +51,12 @@
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#4f46e5" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="De Tech" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500/30">
 
@@ -495,6 +500,37 @@
           <button id="ai-clear-keys" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">ቁልፎች አጥፋ</button>
           <button id="ai-save-keys" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-sm">አስቀምጥ (Save)</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPhone / Android Install Guide Modal -->
+  <div id="ios-install-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="ios-modal-title" class="text-sm font-bold text-slate-900 dark:text-slate-100">De Techን በ iPhone ላይ መጫን</h3>
+        <button id="ios-modal-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+          <p id="ios-step-1">ድህረ-ገጹን በ <strong>Safari</strong> ብራውዘር ክፈተው።</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+          <p id="ios-step-2">ከታች መሃል ያለውን የ <strong>Share (□↑)</strong> ምልክት ንካ።</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+          <p id="ios-step-3">ወደ ታች ወርደህ <strong>Add to Home Screen</strong> የሚለውን ምረጥ።</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+          <p id="ios-step-4">በቀኝ ከላይ <strong>Add</strong>ን ንካ — <strong>De Tech</strong> እንደ አፕ iPhoneህ ላይ ይመጣል!</p>
+        </div>
+        <button id="ios-modal-ok" type="button" class="mt-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-xs font-bold">እሺ, ገባኝ (Got it)</button>
       </div>
     </div>
   </div>
@@ -2823,6 +2859,14 @@ ${q.exp}`,
           });
           updateNetworkBadge();
 
+        const iosM = document.getElementById('ios-install-modal');
+        const iosClose = document.getElementById('ios-modal-close');
+        const iosOk = document.getElementById('ios-modal-ok');
+        function closeIosModal() { if (iosM) { iosM.classList.add('hidden'); iosM.classList.remove('flex'); } }
+        if (iosClose) iosClose.addEventListener('click', closeIosModal);
+        if (iosOk) iosOk.addEventListener('click', closeIosModal);
+        if (iosM) iosM.addEventListener('click', (e) => { if (e.target === iosM) closeIosModal(); });
+
         // PWA Service Worker + Install / Download Button
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2846,10 +2890,27 @@ ${q.exp}`,
                 deferredInstallPrompt = null;
               }
             } else {
-              const msg = state.lang === 'am'
-                ? 'በChrome/Edge ላይ ከላይ ያለውን (⋮) ነክተህ "Install app" ወይም "Add to Home Screen" ምረጥ!'
-                : 'In Chrome/Edge, tap the menu (⋮) and choose "Install app" or "Add to Home Screen"!';
-              showToast(msg, 'indigo');
+              const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+              const iosModal = document.getElementById('ios-install-modal');
+              if (isIOS && iosModal) {
+                const isAm = state.lang === 'am';
+                document.getElementById('ios-modal-title').textContent = isAm ? 'De Techን በ iPhone ላይ መጫን' : 'Install De Tech on iPhone';
+                document.getElementById('ios-step-1').innerHTML = isAm ? 'ድህረ-ገጹን በ <strong>Safari</strong> ብራውዘር ክፈተው።' : 'Open this site in <strong>Safari</strong>.';
+                document.getElementById('ios-step-2').innerHTML = isAm ? 'ከታች መሃል ያለውን የ <strong>Share (□↑)</strong> ምልክት ንካ።' : 'Tap the <strong>Share (□↑)</strong> button at the bottom.';
+                document.getElementById('ios-step-3').innerHTML = isAm ? 'ወደ ታች ወርደህ <strong>Add to Home Screen</strong> የሚለውን ምረጥ።' : 'Scroll down and tap <strong>Add to Home Screen</strong>.';
+                document.getElementById('ios-step-4').innerHTML = isAm ? 'በቀኝ ከላይ <strong>Add</strong>ን ንካ — <strong>De Tech</strong> እንደ አፕ iPhoneህ ላይ ይመጣል!' : 'Tap <strong>Add</strong> in the top-right corner — <strong>De Tech</strong> is now on your iPhone!';
+                iosModal.classList.remove('hidden');
+                iosModal.classList.add('flex');
+              } else if (iosModal) {
+                const isAm = state.lang === 'am';
+                document.getElementById('ios-modal-title').textContent = isAm ? 'De Tech አፕ መጫኛ (PC / Android / iPhone)' : 'Install De Tech App';
+                document.getElementById('ios-step-1').innerHTML = isAm ? '<strong>iPhone / iPad (Safari):</strong> ከታች <strong>Share (□↑)</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>።' : '<strong>iPhone / iPad (Safari):</strong> Tap <strong>Share (□↑)</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.';
+                document.getElementById('ios-step-2').innerHTML = isAm ? '<strong>Android (Chrome):</strong> ከላይ <strong>(⋮)</strong> → <strong>Install app</strong> / <strong>Add to Home screen</strong>።' : '<strong>Android (Chrome):</strong> Tap <strong>(⋮)</strong> → <strong>Install app</strong> / <strong>Add to Home screen</strong>.';
+                document.getElementById('ios-step-3').innerHTML = isAm ? '<strong>PC (Chrome/Edge):</strong> በአድራሻ ሳጥኑ ቀኝ ጥግ ያለውን <strong>Install</strong> ምልክት ንካ።' : '<strong>PC (Chrome/Edge):</strong> Click the <strong>Install</strong> icon inside the address bar.';
+                document.getElementById('ios-step-4').innerHTML = isAm ? 'ከተጫነ በኋላ <strong>ያለ ኢንተርኔትም</strong> እንደ እውነተኛ አፕ ይሠራል!' : 'Once installed, it works <strong>offline</strong> like a real app!';
+                iosModal.classList.remove('hidden');
+                iosModal.classList.add('flex');
+              }
             }
           });
         }
