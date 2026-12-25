@@ -2226,7 +2226,7 @@ ${q.exp}`,
       // FREE Live Answer Search (Wikipedia + DuckDuckGo Instant Answer — returns clean answer text only, NO source links!)
       async function askFreeLiveAnswer(question, preferAmharic) {
         const cleanQ = question
-          .replace(/(what is the|what is|what are|who is|who was|who invented|tell me about|explain|where is|when was|how does|how do|define|meaning of|ምንድን ነው|ማን ነው|ስለ|ንገረኝ|አስረዳኝ|የት ነው|መቼ ነው|\?)/gi, ' ')
+          .replace(/(what is the|what is|what are|who is the|who is|who was|who invented the|who invented|tell me about|explain|where is|when was|how does|how do|define|meaning of|ምንድን ነው|ማን ናት|ማን ነው|ዋና ከተማ|ስለ|ንገረኝ|አስረዳኝ|የት ነው|መቼ ነው|\?)/gi, ' ')
           .replace(/\s+/g, ' ')
           .trim();
         const query = cleanQ.length >= 2 ? cleanQ : question.trim();
@@ -2416,7 +2416,7 @@ ${q.exp}`,
         // FREE Live Answer Search (returns real answer ONLY — no source name, no links!)
         if (localRes.source !== 'learned' && navigator.onLine && cfg.provider !== 'offline') {
           try {
-            const liveAns = await askFreeLiveAnswer(question, replyInAmharic);
+            const liveAns = await askFreeLiveAnswer(question, detectAmharic(question));
             if (liveAns) {
               document.getElementById('typing-indicator')?.remove();
               state.messages.push({
@@ -2886,6 +2886,10 @@ ${q.exp}`,
           });
           updateNetworkBadge();
 
+          closeAIModal();
+          showToast(state.lang === 'am' ? 'የAI ቅንብር በብራውዘርህ ተቀምጧል!' : 'AI settings saved locally!', 'emerald');
+        });
+
         const iosM = document.getElementById('ios-install-modal');
         const iosClose = document.getElementById('ios-modal-close');
         const iosOk = document.getElementById('ios-modal-ok');
@@ -2941,9 +2945,7 @@ ${q.exp}`,
             }
           });
         }
-          closeAIModal();
-          showToast(state.lang === 'am' ? 'የAI ቅንብር በብራውዘርህ ተቀምጧል!' : 'AI settings saved locally!', 'emerald');
-        });
+
         if (aiClear) aiClear.addEventListener('click', () => {
           saveAIConfig({ provider: 'offline', geminiKey: '', openaiKey: '' });
           gemInput.value = '';
