@@ -105,6 +105,11 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Auto-Speak Toggle Button -->
+        <button id="auto-speak-btn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-800 hover:border-emerald-400 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors" title="Speaker Auto-Read / በድምጽ አንብብ" aria-label="Toggle Auto Speak">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span id="auto-speak-label" class="hidden sm:inline">ድምጽ</span>
+        </button>
         <!-- PWA Install / Download App Button -->
         <button id="pwa-install-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors shadow-sm" title="Install De Tech App / አፕ አውርድ" aria-label="Install De Tech App">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -226,6 +231,15 @@
             placeholder="በአማርኛ ወይም በእንግሊዝኛ ጥያቄ ይጠይቁ..."
             class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition-all"
           />
+          <button
+            id="chat-mic-btn"
+            type="button"
+            title="Voice Ask / በድምጽ ይጠይቁ"
+            aria-label="Ask by voice"
+            class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 transition-all flex items-center justify-center shrink-0"
+          >
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
           <button
             type="submit"
             class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-medium flex items-center gap-2 shadow-sm transition-all shrink-0 active:scale-[0.98]"
@@ -354,6 +368,10 @@
       <div id="lib-books-panel" class="flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <input id="lib-book-search" type="text" placeholder="መጽሐፍ ይፈልጉ (ለምሳሌ፦ Grade 10 Biology, 9ኛ ክፍል ፊዚክስ)..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+          <button id="lib-mic-btn" type="button" title="Voice Book Search / መጽሐፍ በድምጽ ፈልግ" aria-label="Search books by voice" class="px-3.5 py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-600 dark:text-indigo-300 text-sm font-bold flex items-center justify-center gap-1.5 transition-all shrink-0">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">ድምጽ</span>
+          </button>
           <div id="lib-grade-filters" class="flex flex-wrap gap-1.5">
             <button data-grade="all" class="lib-grade-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">ሁሉም</button>
             <button data-grade="1-4" class="lib-grade-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700">1-4</button>
@@ -1370,48 +1388,48 @@
       // --- ETHIOPIAN DIGITAL LIBRARY (Grades 1–12 Books + 60 Quiz Questions) ---
       const LIB_BOOKS_DATA = [
             // 1-4 ክፍል
-            { grade: "1-4", title: "4ኛ ክፍል ሂሳብ (Grade 4 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "1-4", title: "1ኛ - 3ኛ ክፍል መጽሐፍት (Grades 1-3)", desc: "የመጀመሪያ ደረጃ መጽሐፍት ቋት", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "1-4", title: "4ኛ ክፍል ሂሳብ (Grade 4 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-4" },
+            { grade: "1-4", title: "1ኛ - 3ኛ ክፍል መጽሐፍት (Grades 1-3)", desc: "የመጀመሪያ ደረጃ መጽሐፍት ቋት", link: "https://kehulum.com/student-textbook/new/grade-4" },
             
             // 5-8 ክፍል
-            { grade: "5-8", title: "5ኛ ክፍል አካባቢ ሳይንስ (Grade 5 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "5-8", title: "6ኛ ክፍል አካባቢ ሳይንስ (Grade 6 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "5-8", title: "7ኛ ክፍል አጠቃላይ ሳይንስ (Grade 7 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "5-8", title: "8ኛ ክፍል አጠቃላይ ሳይንስ (Grade 8 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "5-8", title: "8ኛ ክፍል ህብረተሰብ (Grade 8 Social Studies)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "5-8", title: "5ኛ ክፍል አካባቢ ሳይንስ (Grade 5 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-5" },
+            { grade: "5-8", title: "6ኛ ክፍል አካባቢ ሳይንስ (Grade 6 Env. Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-7" },
+            { grade: "5-8", title: "7ኛ ክፍል አጠቃላይ ሳይንስ (Grade 7 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-7" },
+            { grade: "5-8", title: "8ኛ ክፍል አጠቃላይ ሳይንስ (Grade 8 General Science)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-7" },
+            { grade: "5-8", title: "8ኛ ክፍል ህብረተሰብ (Grade 8 Social Studies)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-7" },
 
             // 9ኛ ክፍል
-            { grade: "9", title: "9ኛ ክፍል ባዮሎጂ (Grade 9 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል ፊዚክስ (Grade 9 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://ethiobookreview.com" },
-            { grade: "9", title: "9ኛ ክፍል ኬሚስትሪ (Grade 9 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል ሂሳብ (Grade 9 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል እንግሊዝኛ (Grade 9 English)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል አማርኛ (Grade 9 Amharic)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል ጂኦግራፊ (Grade 9 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል ታሪክ (Grade 9 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል ዜግነት (Grade 9 Citizenship)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "9", title: "9ኛ ክፍል ኢኮኖሚክስ (Grade 9 Economics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "9", title: "9ኛ ክፍል ባዮሎጂ (Grade 9 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል ፊዚክስ (Grade 9 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል ኬሚስትሪ (Grade 9 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል ሂሳብ (Grade 9 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል እንግሊዝኛ (Grade 9 English)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል አማርኛ (Grade 9 Amharic)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9/amharic" },
+            { grade: "9", title: "9ኛ ክፍል ጂኦግራፊ (Grade 9 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል ታሪክ (Grade 9 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል ዜግነት (Grade 9 Citizenship)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
+            { grade: "9", title: "9ኛ ክፍል ኢኮኖሚክስ (Grade 9 Economics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-9" },
 
             // 10ኛ ክፍል
             { grade: "10", title: "10ኛ ክፍል ባዮሎጂ (Grade 10 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://www.ethiobookreview.com/assets/txt-books/ethiopian-grade-10-biology-student-text-book.pdf" },
-            { grade: "10", title: "10ኛ ክፍል ፊዚክስ (Grade 10 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "10", title: "10ኛ ክፍል ኬሚስትሪ (Grade 10 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "10", title: "10ኛ ክፍል ሂሳብ (Grade 10 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "10", title: "10ኛ ክፍል ፊዚክስ (Grade 10 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-10" },
+            { grade: "10", title: "10ኛ ክፍል ኬሚስትሪ (Grade 10 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-10" },
+            { grade: "10", title: "10ኛ ክፍል ሂሳብ (Grade 10 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-10" },
 
             // 11ኛ ክፍል
-            { grade: "11", title: "11ኛ ክፍል ባዮሎጂ (Grade 11 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "11", title: "11ኛ ክፍል ፊዚክስ (Grade 11 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "11", title: "11ኛ ክፍል ኬሚስትሪ (Grade 11 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "11", title: "11ኛ ክፍል ታሪክ (Grade 11 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "11", title: "11ኛ ክፍል IT (Grade 11 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
+            { grade: "11", title: "11ኛ ክፍል ባዮሎጂ (Grade 11 Biology)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-11" },
+            { grade: "11", title: "11ኛ ክፍል ፊዚክስ (Grade 11 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-11" },
+            { grade: "11", title: "11ኛ ክፍል ኬሚስትሪ (Grade 11 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-11" },
+            { grade: "11", title: "11ኛ ክፍል ታሪክ (Grade 11 History)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-11" },
+            { grade: "11", title: "11ኛ ክፍል IT (Grade 11 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-11" },
 
             // 12ኛ ክፍል
-            { grade: "12", title: "12ኛ ክፍል ፊዚክስ (Grade 12 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "12", title: "12ኛ ክፍል ኬሚስትሪ (Grade 12 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "12", title: "12ኛ ክፍል ሂሳብ (Grade 12 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "12", title: "12ኛ ክፍል ጂኦግራፊ (Grade 12 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "12", title: "12ኛ ክፍል IT (Grade 12 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" },
-            { grade: "12", title: "12ኛ ክፍል ግብርና (Grade 12 Agriculture)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new" }
+            { grade: "12", title: "12ኛ ክፍል ፊዚክስ (Grade 12 Physics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-12" },
+            { grade: "12", title: "12ኛ ክፍል ኬሚስትሪ (Grade 12 Chemistry)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-12" },
+            { grade: "12", title: "12ኛ ክፍል ሂሳብ (Grade 12 Mathematics)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-12" },
+            { grade: "12", title: "12ኛ ክፍል ጂኦግራፊ (Grade 12 Geography)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-12" },
+            { grade: "12", title: "12ኛ ክፍል IT (Grade 12 IT)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-12" },
+            { grade: "12", title: "12ኛ ክፍል ግብርና (Grade 12 Agriculture)", desc: "ቀጥተኛ PDF መጽሐፍ", link: "https://kehulum.com/student-textbook/new/grade-12" }
         ];
       const LIB_QUIZ60_DATA = [
             // Biology (1-10)
@@ -2118,6 +2136,10 @@ ${q.exp}`,
                 <button type="button" data-action="correct" data-id="${msg.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors border bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20">
                   <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
                   ${t('correctBtn')}
+                </button>
+                <button type="button" data-action="speak" data-id="${msg.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors border bg-indigo-500/10 border-indigo-500/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20" title="Listen / በድምጽ ስማ">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  <span>${state.lang === 'am' ? 'ስማ' : 'Speak'}</span>
                 </button>
                 <span class="ml-auto text-[10px] text-slate-400 uppercase tracking-wider font-medium">${escapeHtml(msg.subject || 'General')}</span>
               </div>
@@ -3013,5 +3035,149 @@ ${q.exp}`,
       });
     })();
   </script>
+
+  <script>
+    // detech-voice-tts-v18: Voice Recognition (Chat & Books Search) + Speaker TTS
+    (function () {
+      const AUTO_SPEAK_KEY = 'detech_auto_speak_v1';
+      let autoSpeak = localStorage.getItem(AUTO_SPEAK_KEY) !== 'off';
+      let lastSpokenId = null;
+
+      function cleanForSpeech(text) {
+        return String(text || '')
+          .replace(/\*\*|__|`/g, '')
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/[#>*_]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function speakText(rawText) {
+        if (!('speechSynthesis' in window)) {
+          if (typeof showToast === 'function') showToast('ይህ ብራውዘር Speaker (TTS) አይደግፍም', 'amber');
+          return;
+        }
+        const text = cleanForSpeech(rawText);
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const isAm = /[\u1200-\u137F]/.test(text);
+        utter.lang = isAm ? 'am-ET' : 'en-US';
+        utter.rate = 0.98;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(isAm ? 'am' : 'en'));
+        if (match) utter.voice = match;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function updateAutoSpeakUI() {
+        const btn = document.getElementById('auto-speak-btn');
+        const lbl = document.getElementById('auto-speak-label');
+        if (!btn) return;
+        btn.classList.toggle('border-emerald-500', autoSpeak);
+        btn.classList.toggle('bg-emerald-500/15', autoSpeak);
+        btn.classList.toggle('opacity-60', !autoSpeak);
+        if (lbl) lbl.textContent = autoSpeak ? 'ድምጽ ON' : 'ድምጽ OFF';
+      }
+
+      const autoBtn = document.getElementById('auto-speak-btn');
+      if (autoBtn) {
+        autoBtn.addEventListener('click', () => {
+          autoSpeak = !autoSpeak;
+          localStorage.setItem(AUTO_SPEAK_KEY, autoSpeak ? 'on' : 'off');
+          if (!autoSpeak && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+          updateAutoSpeakUI();
+          if (typeof showToast === 'function') {
+            showToast(autoSpeak ? '🔊 መልሶች በድምጽ ይነበባሉ!' : '🔇 ድምጽ ቆሟል', autoSpeak ? 'emerald' : 'slate');
+          }
+        });
+        updateAutoSpeakUI();
+      }
+
+      // Per-message Speak button handler (event delegation)
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="speak"]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        if (typeof state !== 'undefined' && Array.isArray(state.messages)) {
+          const msg = state.messages.find(m => m.id === id);
+          if (msg && msg.text) speakText(msg.text);
+        }
+      });
+
+      // Auto-speak newest AI message when added
+      if (typeof renderChat === 'function') {
+        const origRenderChat = renderChat;
+        window.renderChat = function () {
+          origRenderChat.apply(this, arguments);
+          if (!autoSpeak || typeof state === 'undefined' || !state.messages.length) return;
+          const last = state.messages[state.messages.length - 1];
+          if (last && last.role === 'ai' && last.id !== lastSpokenId && Date.now() - (last.timestamp || 0) < 12000) {
+            lastSpokenId = last.id;
+            speakText(last.text);
+          }
+        };
+      }
+
+      // Voice Recognition helper for Chat & Books search
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function attachVoiceButton(btnId, inputId, onFinal) {
+        const btn = document.getElementById(btnId);
+        const input = document.getElementById(inputId);
+        if (!btn || !input) return;
+        let rec = null;
+        let listening = false;
+        btn.addEventListener('click', () => {
+          if (!SpeechRec) {
+            if (typeof showToast === 'function') showToast('ይህ ብራውዘር Voice Recognition አይደግፍም — Chrome/Edge ይጠቀሙ', 'amber');
+            return;
+          }
+          if (listening && rec) {
+            rec.stop();
+            return;
+          }
+          rec = new SpeechRec();
+          rec.lang = (typeof state !== 'undefined' && state.lang === 'en') ? 'en-US' : 'am-ET';
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          listening = true;
+          btn.classList.add('ring-2', 'ring-rose-500', 'bg-rose-500/20', 'text-rose-500');
+          if (typeof showToast === 'function') showToast('🎤 እየሰማሁ ነው... ይናገሩ!', 'indigo');
+
+          rec.onresult = (ev) => {
+            let txt = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              txt += ev.results[i][0].transcript;
+            }
+            input.value = txt.trim();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            const isFinal = ev.results[ev.results.length - 1].isFinal;
+            if (isFinal && onFinal && input.value.trim()) {
+              onFinal(input.value.trim());
+            }
+          };
+          rec.onerror = () => {
+            if (typeof showToast === 'function') showToast('ድምጹን መስማት አልተቻለም — ማይክሮፎን ፍቃድ ያረጋግጡ', 'amber');
+          };
+          rec.onend = () => {
+            listening = false;
+            btn.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-500/20', 'text-rose-500');
+          };
+          rec.start();
+        });
+      }
+
+      attachVoiceButton('chat-mic-btn', 'chat-input', (spokenText) => {
+        if (typeof handleAsk === 'function') handleAsk(spokenText);
+      });
+
+      attachVoiceButton('lib-mic-btn', 'lib-book-search', (spokenQuery) => {
+        if (typeof speakText === 'function') {
+          speakText((typeof state !== 'undefined' && state.lang === 'en') ? `Searching books for ${spokenQuery}` : `መጽሐፍትን እየፈለግኩ ነው: ${spokenQuery}`);
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
