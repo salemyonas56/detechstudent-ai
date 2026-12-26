@@ -1885,7 +1885,7 @@ ${q.exp}`,
                 ? `የ ${base} **${pct}%** = (${pct} ÷ 100) × ${base} = **${ans}** ነው።`
                 : `**${pct}% of ${base}** = (${pct} ÷ 100) × ${base} = **${ans}**.`,
               subject: 'Math',
-              source: 'base',
+              source: 'math',
               matchedQuestion: userQuestion
             };
           }
@@ -1901,7 +1901,7 @@ ${q.exp}`,
                 ? `**√${num}** = **${ans}** ነው።`
                 : `**√${num}** = **${ans}**.`,
               subject: 'Math',
-              source: 'base',
+              source: 'math',
               matchedQuestion: userQuestion
             };
           }
@@ -1920,7 +1920,7 @@ ${q.exp}`,
                 ? `እኩልታው **${a}x ${b >= 0 ? '+' : ''}${b} = ${c}** → **${a}x = ${Number((c - b).toFixed(4))}** → **x = ${x}**።`
                 : `Solving **${a}x ${b >= 0 ? '+' : ''}${b} = ${c}** → **${a}x = ${Number((c - b).toFixed(4))}** → **x = ${x}**.`,
               subject: 'Math',
-              source: 'base',
+              source: 'math',
               matchedQuestion: userQuestion
             };
           }
@@ -2378,7 +2378,8 @@ ${q.exp}`,
         const localRes = findAnswer(question);
         const cfg = loadAIConfig();
         const replyInAmharic = detectAmharic(question) || state.lang === 'am';
-        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && localRes.source !== 'learned';
+        const isExactLocal = localRes.source === 'learned' || localRes.source === 'math' || localRes.source === 'calculator';
+        const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && !isExactLocal;
 
         if (wantOnlineAI) {
           const parts = [];
@@ -2436,7 +2437,7 @@ ${q.exp}`,
         }
 
         // FREE Live Answer Search (returns real answer ONLY — no source name, no links!)
-        if (localRes.source !== 'learned' && navigator.onLine && cfg.provider !== 'offline') {
+        if (!isExactLocal && navigator.onLine && cfg.provider !== 'offline') {
           try {
             const liveAns = await askFreeLiveAnswer(question, detectAmharic(question));
             if (liveAns) {
