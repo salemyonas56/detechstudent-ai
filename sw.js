@@ -1,4 +1,4 @@
-const CACHE_NAME = 'detech-pwa-v20';
+const CACHE_NAME = 'detech-pwa-v21';
 const ASSETS = [
   './',
   './index.html',

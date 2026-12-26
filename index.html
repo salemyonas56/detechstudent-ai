@@ -548,6 +548,9 @@
           <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
           <p id="ios-step-4">በቀኝ ከላይ <strong>Add</strong>ን ንካ — <strong>De Tech</strong> እንደ አፕ iPhoneህ ላይ ይመጣል!</p>
         </div>
+        <div id="apk-tip-box" class="mb-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] leading-relaxed text-emerald-200">
+          <strong>Android APK:</strong> Open in <strong>Chrome</strong> → tap <strong>(⋮)</strong> → <strong>Install app</strong> for a full-screen app icon!
+        </div>
         <button id="ios-modal-ok" type="button" class="mt-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-xs font-bold">እሺ, ገባኝ (Got it)</button>
       </div>
     </div>
@@ -664,9 +667,9 @@
         en: {
           badge: 'Self-Improving AI',
           tagline: 'Bilingual student study tutor',
-          tabChat: 'Study Chat',
-          tabLog: 'Mistake Log',
-          tabQuiz: 'Practice Quiz',
+          tabChat: 'Chat',
+          tabLog: 'Log',
+          tabQuiz: 'Quiz',
           tabChatShort: 'Chat',
           tabLogShort: 'Log',
           tabQuizShort: 'Quiz',
@@ -678,7 +681,7 @@
           starterLabel: 'Try asking De Tech (challenge the amber ones!):',
           inputPlaceholder: 'Ask in Amharic or English (Math, Science, History, CS)...',
           askBtn: 'Ask',
-          footerNote: 'Interactive local simulation — De Tech stores your corrections inside your browser so it remembers every lesson offline.',
+          footerNote: 'De Tech — Free Ethiopian Student AI • Remembers every lesson you teach.',
           kpiLearned: 'Mistakes Learned',
           kpiLearnedSub: 'Saved corrections active',
           kpiIq: 'Estimated IQ',
@@ -690,7 +693,7 @@
           searchPlaceholder: 'Search learned corrections...',
           exportBtn: 'Export JSON',
           teachBtn: 'Teach New Fact',
-          quizTitle: 'Student Practice Quiz',
+          quizTitle: 'Student Quiz',
           quizSub: 'Test your knowledge and save study notes straight into De Tech’s brain.',
           modalTitleEdit: 'Teach De Tech the Right Answer',
           modalTitleNew: 'Teach De Tech a New Fact',
@@ -722,9 +725,9 @@
           toastReset: 'De Tech memory reset to default.',
           emptyTitle: 'No mistakes learned yet!',
           emptyFilterTitle: 'No matching corrections found',
-          emptyDesc: 'Go to Study Chat, ask one of the amber challenge questions, and click "Correct Mistake" to watch De Tech learn in real time.',
+          emptyDesc: 'Go to Chat, ask one of the amber challenge questions, and click "Correct Mistake" to watch De Tech learn in real time.',
           emptyFilterDesc: 'Try clearing your search or choosing a different subject filter.',
-          openChatBtn: 'Open Study Chat',
+          openChatBtn: 'Open Chat',
           prevMistake: 'Previous Mistake',
           learnedAnswer: 'Learned Answer',
           testAgain: 'Test Again',
@@ -732,9 +735,9 @@
           scoreLabel: 'Score',
           completedLabel: 'Completed!',
           quizGreat: 'Awesome mastery! Try teaching De Tech a custom fact from your own classes.',
-          quizGood: 'Great practice! Review any tricky topics in Study Chat or save notes to the Mistake Log.',
+          quizGood: 'Great practice! Review any tricky topics in Chat or save notes to the Log.',
           retakeQuiz: 'Retake Quiz',
-          viewLog: 'View Mistake Log',
+          viewLog: 'View Log',
           correctFeedback: 'Correct! Great job.',
           wrongFeedback: 'Good try — here is the key takeaway:',
           saveNoteQuiz: "Save note to De Tech's brain",
@@ -878,7 +881,7 @@
           keywords: ['ደክሞኛል', 'ሰልችቶኛል', 'i am tired', 'im tired', 'bored', 'i am bored', 'im bored'],
           subject: 'General',
           answerAm: 'ትንሽ እረፍት ያስፈልግዎታል! 5–10 ደቂቃ ዘና ይበሉ፣ ውሃ ይጠጡ፣ ወይም **ልምምድ ፈተና (Quiz)** ውስጥ ገብተው አእምሮዎን በቀላል ጨዋታ ያድሱ!',
-          answerEn: 'Sounds like a quick break would help! Drink a glass of water, stretch for 5 minutes, or jump into the **Practice Quiz** tab to refresh your mind.',
+          answerEn: 'Sounds like a quick break would help! Drink a glass of water, stretch for 5 minutes, or jump into the **Quiz** tab to refresh your mind.',
           hasStarterMistake: false,
           suggestedHint: ''
         },
@@ -1816,7 +1819,7 @@ ${q.exp}`,
             text: replyInAmharic
               ? `ስለተዋወቅን በጣም ደስ ብሎኛል **${userName}**! እኔ **De Tech** ነኝ — ዛሬ ምን አብረን እንማር ወይም እንወያይ?`
               : `Nice to meet you, **${userName}**! I'm **De Tech** — what would you like to learn or talk about today?`,
-            subject: replyInAmharic ? 'Amharic' : 'General',
+            subject: detectAmharic(question) ? 'Amharic' : 'English',
             source: 'base',
             matchedQuestion: userQuestion
           };
@@ -1973,7 +1976,7 @@ ${q.exp}`,
           text: replyInAmharic
             ? `**"${userQuestion.trim()}"** የሚለውን ገና አልተማርኩም! ከታች **ስህተቱን አርም** የሚለውን በመጫን መልሱን ያስተምሩኝ—በድጋሚ ሲጠይቁኝ አስታውሼ እመልሳለሁ።`
             : `I haven't mastered **"${userQuestion.trim()}"** yet! Click **Correct Mistake** below to teach me, and I'll remember it whenever you ask again.`,
-          subject: replyInAmharic ? 'Amharic' : 'General',
+          subject: detectAmharic(question) ? 'Amharic' : 'English',
           source: 'unknown',
           matchedQuestion: userQuestion.trim()
         };
@@ -2424,7 +2427,7 @@ ${q.exp}`,
               role: 'ai',
               text: parts.join('\n\n---\n\n'),
               questionRef: question,
-              subject: replyInAmharic ? 'Amharic' : 'General',
+              subject: detectAmharic(question) ? 'Amharic' : 'English',
               source: 'base',
               suggestedHint: '',
               helpfulGiven: false,
@@ -2447,7 +2450,7 @@ ${q.exp}`,
                 role: 'ai',
                 text: liveAns,
                 questionRef: question,
-                subject: replyInAmharic ? 'Amharic' : 'General',
+                subject: detectAmharic(question) ? 'Amharic' : 'English',
                 source: 'base',
                 suggestedHint: '',
                 helpfulGiven: false,
