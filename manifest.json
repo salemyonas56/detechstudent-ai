@@ -1,25 +1,48 @@
 {
+  "id": "/detechstudent-ai/",
   "name": "De Tech — Student AI",
   "short_name": "De Tech",
-  "description": "ለተማሪዎች የተዘጋጀ፣ ከስህተቱ የሚማር አማርኛ እና እንግሊዝኛ AI የጥናት ረዳት።",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Free bilingual Amharic & English Ethiopian Student AI tutor with Voice Recognition, Speaker, 32 Textbooks (Grades 1–12), and 60 Quizzes.",
+  "start_url": "/detechstudent-ai/index.html",
+  "scope": "/detechstudent-ai/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#020617",
-  "theme_color": "#0f172a",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "am",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
