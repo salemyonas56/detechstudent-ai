@@ -3052,22 +3052,115 @@ ${q.exp}`,
           .trim();
       }
 
-      function speakText(rawText) {
-        if (!('speechSynthesis' in window)) {
-          if (typeof showToast === 'function') showToast('ይህ ብራውዘር Speaker (TTS) አይደግፍም', 'amber');
-          return;
+      let currentAudio = null;
+      let speechQueueCancel = false;
+
+      function stopAllSpeech() {
+        speechQueueCancel = true;
+        if (currentAudio) {
+          try { currentAudio.pause(); currentAudio.src = ''; } catch (e) {}
+          currentAudio = null;
         }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function splitSpeechChunks(text, maxLen = 160) {
+        const parts = text.split(/(?<=[።.!?;፣,:])\s+/);
+        const chunks = [];
+        let cur = '';
+        for (const p of parts) {
+          if ((cur + ' ' + p).trim().length <= maxLen) {
+            cur = (cur + ' ' + p).trim();
+          } else {
+            if (cur) chunks.push(cur);
+            if (p.length <= maxLen) {
+              cur = p;
+            } else {
+              for (let i = 0; i < p.length; i += maxLen) {
+                chunks.push(p.slice(i, i + maxLen));
+              }
+              cur = '';
+            }
+          }
+        }
+        if (cur) chunks.push(cur);
+        return chunks.filter(Boolean);
+      }
+
+      function playNativeTTS(text, isAm) {
+        return new Promise((resolve) => {
+          if (!('speechSynthesis' in window)) return resolve(false);
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = isAm ? 'am-ET' : 'en-US';
+            utter.rate = 0.96;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(isAm ? 'am' : 'en'));
+            if (match) utter.voice = match;
+            utter.onend = () => resolve(true);
+            utter.onerror = () => resolve(false);
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function playCloudTTSChunk(chunk, langCode) {
+        return new Promise((resolve) => {
+          try {
+            const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${encodeURIComponent(chunk)}`;
+            const a = new Audio(url);
+            currentAudio = a;
+            a.onended = () => resolve(true);
+            a.onerror = () => resolve(false);
+            const pr = a.play();
+            if (pr && typeof pr.catch === 'function') {
+              pr.catch(() => resolve(false));
+            }
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function speakText(rawText) {
         const text = cleanForSpeech(rawText);
         if (!text) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        stopAllSpeech();
+        speechQueueCancel = false;
         const isAm = /[\u1200-\u137F]/.test(text);
-        utter.lang = isAm ? 'am-ET' : 'en-US';
-        utter.rate = 0.98;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(isAm ? 'am' : 'en'));
-        if (match) utter.voice = match;
-        window.speechSynthesis.speak(utter);
+        const langCode = isAm ? 'am' : 'en';
+
+        // 1. Try native browser voice ONLY if device actually has a matching Amharic/English voice
+        const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+        const hasNativeVoice = voices.some(v => v.lang && v.lang.toLowerCase().startsWith(langCode));
+        if (hasNativeVoice) {
+          const ok = await playNativeTTS(text, isAm);
+          if (ok || speechQueueCancel) return;
+        }
+
+        // 2. Real free online audio playback (fixes silent Amharic TTS on Windows/iPhone/Android!)
+        if (navigator.onLine) {
+          const chunks = splitSpeechChunks(text, 160);
+          let playedAny = false;
+          for (const ch of chunks) {
+            if (speechQueueCancel) return;
+            const ok = await playCloudTTSChunk(ch, langCode);
+            if (!ok) break;
+            playedAny = true;
+          }
+          if (playedAny || speechQueueCancel) return;
+        }
+
+        // 3. Final fallback to native speechSynthesis with any available voice
+        const ok2 = await playNativeTTS(text, isAm);
+        if (!ok2 && typeof showToast === 'function') {
+          showToast('ድምጹን ማጫወት አልተቻለም — ኢንተርኔት ወይም የስልክ/ፒሲ ድምጽ ያረጋግጡ', 'amber');
+        }
       }
 
       function updateAutoSpeakUI() {
@@ -3085,7 +3178,7 @@ ${q.exp}`,
         autoBtn.addEventListener('click', () => {
           autoSpeak = !autoSpeak;
           localStorage.setItem(AUTO_SPEAK_KEY, autoSpeak ? 'on' : 'off');
-          if (!autoSpeak && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+          if (!autoSpeak) stopAllSpeech();
           updateAutoSpeakUI();
           if (typeof showToast === 'function') {
             showToast(autoSpeak ? '🔊 መልሶች በድምጽ ይነበባሉ!' : '🔇 ድምጽ ቆሟል', autoSpeak ? 'emerald' : 'slate');
