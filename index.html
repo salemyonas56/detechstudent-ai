@@ -2478,6 +2478,25 @@ ${q.exp}`,
         const localRes = findAnswer(question);
         const cfg = loadAIConfig();
         const replyInAmharic = detectAmharic(question) || state.lang === 'am';
+        const isFounderQ = /\b(who\s+(?:is|was)\s+(?:your|de\s*tech'?s?)\s*(?:founder|creator|owner|maker|developer|author|ceo)|who\s+(?:founded|created|made|built)\s+(?:you|de\s*tech))\b|መስራችህ\s*ማን|የፈጠረህ\s*ማን|ማን\s*ፈጠረህ|ማን\s*መሰረተህ|ባለቤትህ\s*ማን|የ?De\s*Tech\s*መስራች/i.test(question.trim());
+        if (isFounderQ && !pending) {
+          document.getElementById('typing-indicator')?.remove();
+          const askAm = detectAmharic(question);
+          state.messages.push({
+            id: 'a-' + Date.now(),
+            role: 'ai',
+            text: askAm
+              ? 'የ**De Tech** መስራችና ፈጣሪ **Salem Yonas** (ሳሌም ዮናስ) ናቸው!'
+              : 'The founder and creator of **De Tech** is **Salem Yonas**!',
+            subject: askAm ? 'Amharic' : 'English',
+            questionRef: question,
+            source: 'founder',
+            timestamp: Date.now()
+          });
+          saveState();
+          renderChat();
+          return;
+        }
         const isPureGreeting = /^(hi|hey|hello|heya|yo|good\s*(morning|afternoon|evening)|selam|salam|ሰላም|ሃይ|ሀይ|እንደምን|እንዴት\s*ነህ|እንዴት\s*ነሽ)[\s!?.,]*$/i.test(question.trim());
         const isExactLocal = !pending && (localRes.source === 'learned' || localRes.source === 'math' || localRes.source === 'calculator' || isPureGreeting);
         const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && !isExactLocal;
