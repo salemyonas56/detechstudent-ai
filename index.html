@@ -222,21 +222,62 @@
           <!-- Messages injected by JS -->
         </div>
 
+        <!-- Attachment Preview Bar (Photo / PDF / Notes) -->
+        <div id="chat-attach-preview" class="hidden border-t border-slate-200 dark:border-slate-800 px-3 sm:px-4 pt-2.5 pb-1 bg-indigo-50/60 dark:bg-indigo-950/30 flex items-center gap-2.5 flex-wrap"></div>
+
         <!-- Chat Input Bar -->
-        <form id="chat-form" class="border-t border-slate-200 dark:border-slate-800 p-3 sm:p-4 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-2.5">
+        <form id="chat-form" class="border-t border-slate-200 dark:border-slate-800 p-2.5 sm:p-4 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-1.5 sm:gap-2">
+          <input id="chat-image-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="chat-file-input" type="file" accept=".pdf,.txt,.md,.csv" class="hidden" />
+          <button
+            id="chat-image-btn"
+            type="button"
+            title="Homework Photo / ፎቶ አንሳ"
+            aria-label="Upload homework photo"
+            class="p-2 sm:px-2.5 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-500 text-emerald-600 dark:text-emerald-400 transition-all flex items-center justify-center shrink-0"
+          >
+            <i data-lucide="camera" class="w-4 h-4"></i>
+          </button>
+          <button
+            id="chat-file-btn"
+            type="button"
+            title="Upload PDF / Notes / ፋይል ስቀል"
+            aria-label="Upload PDF or text file"
+            class="p-2 sm:px-2.5 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 text-amber-600 dark:text-amber-400 transition-all flex items-center justify-center shrink-0"
+          >
+            <i data-lucide="paperclip" class="w-4 h-4"></i>
+          </button>
+          <button
+            id="chat-gen-img-btn"
+            type="button"
+            title="Create Image / ስዕል ፍጠር"
+            aria-label="Generate image"
+            class="hidden sm:flex p-2 sm:px-2.5 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-pink-500 text-pink-600 dark:text-pink-400 transition-all items-center justify-center shrink-0"
+          >
+            <i data-lucide="palette" class="w-4 h-4"></i>
+          </button>
+          <button
+            id="chat-code-btn"
+            type="button"
+            title="Run Code / ኮድ አስኪድ"
+            aria-label="Open live code runner"
+            class="hidden sm:flex p-2 sm:px-2.5 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all items-center justify-center shrink-0"
+          >
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+          </button>
           <input
             id="chat-input"
             type="text"
             autocomplete="off"
             placeholder="በአማርኛ ወይም በእንግሊዝኛ ጥያቄ ይጠይቁ..."
-            class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition-all"
+            class="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 sm:px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition-all"
           />
           <button
             id="chat-mic-btn"
             type="button"
             title="Voice Ask / በድምጽ ይጠይቁ"
             aria-label="Ask by voice"
-            class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 transition-all flex items-center justify-center shrink-0"
+            class="p-2 sm:px-3 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 transition-all flex items-center justify-center shrink-0"
           >
             <i data-lucide="mic" class="w-4 h-4"></i>
           </button>
@@ -2156,6 +2197,7 @@ ${q.exp}`,
               <div class="max-w-[85%] sm:max-w-[78%] rounded-2xl rounded-tl-sm px-4 py-3 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-sm leading-relaxed text-slate-800 dark:text-slate-100 shadow-sm">
                 ${statusBadge}
                 <div>${formattedText}</div>
+                ${msg.imageUrl ? `<div class="mt-2.5"><img src="${escapeHtml(msg.imageUrl)}" alt="Generated Image" class="rounded-xl max-w-full sm:max-w-xs border border-slate-300 dark:border-slate-700 shadow-sm" loading="lazy" /><a href="${escapeHtml(msg.imageUrl)}" target="_blank" rel="noopener noreferrer" download="detech-image.png" class="inline-flex items-center gap-1 mt-1.5 text-xs font-medium text-indigo-500 hover:underline">⬇ Download Image / አውርድ</a></div>` : ''}
                 ${actionsHtml}
               </div>
             `;
@@ -2201,14 +2243,27 @@ ${q.exp}`,
 
       // Shared free AI proxy (detech-worker-proxy) — works on all browsers without user API key
       const WORKER_URL = 'https://de-tech.salemyonas56.workers.dev';
-      async function askWorkerAI(question, replyInAmharic) {
+      async function askWorkerAI(question, replyInAmharic, extras = {}) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const timer = setTimeout(() => ctrl.abort(), 30000);
         try {
+          const payload = {
+            question,
+            lang: replyInAmharic ? 'am' : 'en',
+            history: Array.isArray(extras.history) ? extras.history.slice(-8) : [],
+          };
+          if (extras.imageBase64) {
+            payload.imageBase64 = extras.imageBase64;
+            payload.imageMime = extras.imageMime || 'image/jpeg';
+          }
+          if (extras.fileText) {
+            payload.fileText = extras.fileText.slice(0, 12000);
+            payload.fileName = extras.fileName || 'document';
+          }
           const resp = await fetch(WORKER_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question, lang: replyInAmharic ? 'am' : 'en' }),
+            body: JSON.stringify(payload),
             signal: ctrl.signal
           });
           if (!resp.ok) { console.warn('De Tech Worker HTTP', resp.status); return null; }
@@ -2358,15 +2413,49 @@ ${q.exp}`,
       }
 
       async function handleAsk(rawText) {
-        const question = (rawText || '').trim();
+        const pending = window.detechPendingAttach || null;
+        let question = (rawText || '').trim();
+        if (!question && pending) {
+          question = pending.imageBase64
+            ? 'ይህን ፎቶ አንብበህ ደረጃ በደረጃ ፍታው / Explain this image step by step.'
+            : `ይህን ፋይል (${pending.fileName || 'file'}) አጠቃልል / Summarize this file.`;
+        }
         if (!question) return;
+
+        // Free AI Image Generation trigger (/image ..., draw ..., generate image ..., ስዕል ፍጠር ...)
+        const imgCmd = question.match(/^(?:\/image|draw(?: me)?|generate(?: an)? image(?: of)?|create(?: an)? image(?: of)?|ስዕል\s*ፍጠር(?:ልኝ)?|ምስል\s*ፍጠር(?:ልኝ)?)\s+(.+)/i);
+        if (imgCmd && imgCmd[1] && !pending) {
+          const imgPrompt = imgCmd[1].trim();
+          state.messages.push({ id: 'u-' + Date.now(), role: 'user', text: question, timestamp: Date.now() });
+          document.getElementById('chat-input').value = '';
+          const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${Math.floor(Math.random()*99999)}`;
+          state.messages.push({
+            id: 'a-' + Date.now(),
+            role: 'ai',
+            text: `🎨 **${imgPrompt}**`,
+            imageUrl: imgUrl,
+            subject: 'Art / AI',
+            questionRef: question,
+            source: 'image-gen',
+            timestamp: Date.now()
+          });
+          saveState();
+          renderChat();
+          return;
+        }
+
+        const userLabel = pending
+          ? (pending.imageBase64 ? `📷 ${question}` : `📎 [${pending.fileName}] ${question}`)
+          : question;
 
         state.messages.push({
           id: 'u-' + Date.now(),
           role: 'user',
-          text: question,
+          text: userLabel,
+          imagePreview: pending?.imagePreview || null,
           timestamp: Date.now()
         });
+        if (typeof window.detechClearAttach === 'function') window.detechClearAttach();
 
         document.getElementById('chat-input').value = '';
         renderChat();
@@ -2390,7 +2479,7 @@ ${q.exp}`,
         const cfg = loadAIConfig();
         const replyInAmharic = detectAmharic(question) || state.lang === 'am';
         const isPureGreeting = /^(hi|hey|hello|heya|yo|good\s*(morning|afternoon|evening)|selam|salam|ሰላም|ሃይ|ሀይ|እንደምን|እንዴት\s*ነህ|እንዴት\s*ነሽ)[\s!?.,]*$/i.test(question.trim());
-        const isExactLocal = localRes.source === 'learned' || localRes.source === 'math' || localRes.source === 'calculator' || isPureGreeting;
+        const isExactLocal = !pending && (localRes.source === 'learned' || localRes.source === 'math' || localRes.source === 'calculator' || isPureGreeting);
         const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && !isExactLocal;
 
         if (wantOnlineAI) {
@@ -2411,7 +2500,14 @@ ${q.exp}`,
             } else {
               // auto mode: try shared Cloudflare Worker first (works for every browser/PC with no API key!)
               try {
-                const wAns = await askWorkerAI(question, replyInAmharic);
+                const memHistory = state.messages.slice(-9, -1).filter(m => m && m.text).map(m => ({ role: m.role === 'ai' ? 'model' : 'user', text: String(m.text).slice(0, 800) }));
+                const wAns = await askWorkerAI(question, replyInAmharic, {
+                  history: memHistory,
+                  imageBase64: window.detechPendingAttach?.imageBase64 || null,
+                  imageMime: window.detechPendingAttach?.imageMime || null,
+                  fileText: window.detechPendingAttach?.fileText || '',
+                  fileName: window.detechPendingAttach?.fileName || ''
+                });
                 if (wAns) parts.push(wAns);
               } catch (e) {}
               if (parts.length === 0 && cfg.geminiKey) {
@@ -3370,5 +3466,234 @@ ${q.exp}`,
     })();
   </script>
 
+
+  <!-- De Tech v25: Live Sandboxed Code Runner Modal -->
+  <div id="code-runner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
+          <span class="text-cyan-500">&lt;/&gt;</span>
+          <span>Live Code Runner (HTML / CSS / JS)</span>
+        </div>
+        <button id="code-runner-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition-colors">✕</button>
+      </div>
+      <div class="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 overflow-auto">
+        <div class="flex flex-col gap-2">
+          <textarea id="code-runner-editor" spellcheck="false" class="w-full h-56 md:h-72 p-3 rounded-xl font-mono text-xs bg-slate-950 text-emerald-300 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"><!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;text-align:center;padding:24px;background:#0f172a;color:#fff">
+  <h2 style="color:#38bdf8">ሰላም from De Tech! 🚀</h2>
+  <button onclick="alert('Awesome job coding!')" style="padding:10px 18px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-weight:bold;cursor:pointer">Click Me</button>
+</body>
+</html></textarea>
+          <button id="code-runner-run" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold hover:opacity-90">▶ Run Code / አስኪድ</button>
+        </div>
+        <iframe id="code-runner-frame" sandbox="allow-scripts" class="w-full h-56 md:h-72 rounded-xl border border-slate-300 dark:border-slate-700 bg-white"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // De Tech v25: Vision (Photo), PDF/File Upload, Image Gen Shortcut & Live Code Runner
+    (function () {
+      window.detechPendingAttach = null;
+      const preview = document.getElementById('chat-attach-preview');
+      const imgBtn = document.getElementById('chat-image-btn');
+      const imgInput = document.getElementById('chat-image-input');
+      const fileBtn = document.getElementById('chat-file-btn');
+      const fileInput = document.getElementById('chat-file-input');
+      const genImgBtn = document.getElementById('chat-gen-img-btn');
+      const codeBtn = document.getElementById('chat-code-btn');
+      const chatInput = document.getElementById('chat-input');
+
+      function renderAttachPreview() {
+        if (!preview) return;
+        const a = window.detechPendingAttach;
+        if (!a) {
+          preview.classList.add('hidden');
+          preview.innerHTML = '';
+          return;
+        }
+        preview.classList.remove('hidden');
+        if (a.imagePreview) {
+          preview.innerHTML = `
+            <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-400/50 text-xs font-medium shadow-sm">
+              <img src="${a.imagePreview}" alt="Attached" class="w-9 h-9 rounded-lg object-cover" />
+              <span class="max-w-[160px] truncate">${a.fileName || 'Photo ready'}</span>
+              <button type="button" id="attach-clear-btn" class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 font-bold">✕</button>
+            </div>`;
+        } else {
+          preview.innerHTML = `
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-400/50 text-xs font-medium shadow-sm">
+              <span>📄</span>
+              <span class="max-w-[200px] truncate">${a.fileName} (${Math.max(1, Math.round((a.fileText?.length || 0)/1000))}k chars)</span>
+              <button type="button" id="attach-clear-btn" class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 font-bold">✕</button>
+            </div>`;
+        }
+        document.getElementById('attach-clear-btn')?.addEventListener('click', window.detechClearAttach);
+      }
+
+      window.detechClearAttach = function () {
+        window.detechPendingAttach = null;
+        if (imgInput) imgInput.value = '';
+        if (fileInput) fileInput.value = '';
+        renderAttachPreview();
+      };
+
+      // Compress photo to <= 1024px JPEG base64 so Cloudflare Worker stays fast
+      function compressImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              const maxSide = 1024;
+              let w = img.width, h = img.height;
+              if (w > maxSide || h > maxSide) {
+                const ratio = Math.min(maxSide / w, maxSide / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              const dataUrl = c.toDataURL('image/jpeg', 0.82);
+              const base64 = dataUrl.split(',')[1] || '';
+              resolve({ dataUrl, base64, mime: 'image/jpeg' });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (imgBtn && imgInput) {
+        imgBtn.addEventListener('click', () => imgInput.click());
+        imgInput.addEventListener('change', async () => {
+          const f = imgInput.files && imgInput.files[0];
+          if (!f) return;
+          try {
+            const res = await compressImage(f);
+            window.detechPendingAttach = {
+              imageBase64: res.base64,
+              imageMime: res.mime,
+              imagePreview: res.dataUrl,
+              fileName: f.name || 'photo.jpg'
+            };
+            renderAttachPreview();
+            if (typeof window.detechShowToast === 'function') {
+              window.detechShowToast('📷 ፎቶው ተያይዟል — ጠይቅን ይጫኑ!', 'emerald');
+            }
+          } catch (e) {
+            if (typeof window.detechShowToast === 'function') {
+              window.detechShowToast('ፎቶውን መጫን አልተቻለም', 'amber');
+            }
+          }
+        });
+      }
+
+      async function loadPdfJs() {
+        if (window.pdfjsLib) return window.pdfjsLib;
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        return window.pdfjsLib;
+      }
+
+      if (fileBtn && fileInput) {
+        fileBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          try {
+            let extracted = '';
+            if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+              if (typeof window.detechShowToast === 'function') {
+                window.detechShowToast('📄 PDF እየተነበበ ነው...', 'indigo');
+              }
+              const pdfjs = await loadPdfJs();
+              const buf = await f.arrayBuffer();
+              const pdf = await pdfjs.getDocument({ data: buf }).promise;
+              const maxPages = Math.min(pdf.numPages, 12);
+              for (let p = 1; p <= maxPages; p++) {
+                const page = await pdf.getPage(p);
+                const tc = await page.getTextContent();
+                extracted += tc.items.map(it => it.str).join(' ') + '\n';
+                if (extracted.length > 12000) break;
+              }
+            } else {
+              extracted = await f.text();
+            }
+            extracted = extracted.trim().slice(0, 12000);
+            if (!extracted) throw new Error('Empty file');
+            window.detechPendingAttach = { fileText: extracted, fileName: f.name };
+            renderAttachPreview();
+            if (typeof window.detechShowToast === 'function') {
+              window.detechShowToast('📄 ፋይሉ ተያይዟል — ማጠቃለያ ወይም ጥያቄ ይጠይቁ!', 'emerald');
+            }
+          } catch (e) {
+            if (typeof window.detechShowToast === 'function') {
+              window.detechShowToast('ፋይሉን ማንበብ አልተቻለም — PDF/TXT ያረጋግጡ', 'amber');
+            }
+          }
+        });
+      }
+
+      // Free Image Generation shortcut button
+      if (genImgBtn && chatInput) {
+        genImgBtn.addEventListener('click', () => {
+          if (!chatInput.value.trim().startsWith('/image ')) {
+            chatInput.value = '/image ' + chatInput.value.trim();
+          }
+          chatInput.focus();
+          if (typeof window.detechShowToast === 'function') {
+            window.detechShowToast('🎨 የሚፈልጉትን ስዕል በእንግሊዝኛ ጽፈው Enter ይጫኑ!', 'indigo');
+          }
+        });
+      }
+
+      // Live Code Runner Modal
+      const modal = document.getElementById('code-runner-modal');
+      const closeBtn = document.getElementById('code-runner-close');
+      const runBtn = document.getElementById('code-runner-run');
+      const editor = document.getElementById('code-runner-editor');
+      const frame = document.getElementById('code-runner-frame');
+
+      function runCode() {
+        if (frame && editor) frame.srcdoc = editor.value;
+      }
+      if (codeBtn && modal) {
+        codeBtn.addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          runCode();
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      }
+      if (runBtn) runBtn.addEventListener('click', runCode);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
