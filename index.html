@@ -1861,7 +1861,7 @@ ${q.exp}`,
             text: replyInAmharic
               ? `ስለተዋወቅን በጣም ደስ ብሎኛል **${userName}**! እኔ **De Tech** ነኝ — ዛሬ ምን አብረን እንማር ወይም እንወያይ?`
               : `Nice to meet you, **${userName}**! I'm **De Tech** — what would you like to learn or talk about today?`,
-            subject: detectAmharic(question) ? 'Amharic' : 'English',
+            subject: detectAmharic(userQuestion) ? 'Amharic' : 'English',
             source: 'base',
             matchedQuestion: userQuestion
           };
@@ -2018,7 +2018,7 @@ ${q.exp}`,
           text: replyInAmharic
             ? `**"${userQuestion.trim()}"** የሚለውን ገና አልተማርኩም! ከታች **ስህተቱን አርም** የሚለውን በመጫን መልሱን ያስተምሩኝ—በድጋሚ ሲጠይቁኝ አስታውሼ እመልሳለሁ።`
             : `I haven't mastered **"${userQuestion.trim()}"** yet! Click **Correct Mistake** below to teach me, and I'll remember it whenever you ask again.`,
-          subject: detectAmharic(question) ? 'Amharic' : 'English',
+          subject: detectAmharic(userQuestion) ? 'Amharic' : 'English',
           source: 'unknown',
           matchedQuestion: userQuestion.trim()
         };
@@ -3313,18 +3313,7 @@ ${q.exp}`,
           if (ok || speechQueueCancel) return;
         }
 
-        // 2. Try free online audio playback (for devices lacking native voice)
-        if (navigator.onLine) {
-          const chunks = splitSpeechChunks(text, 160);
-          let playedAny = false;
-          for (const ch of chunks) {
-            if (speechQueueCancel) return;
-            const ok = await playCloudTTSChunk(ch, langCode);
-            if (!ok) break;
-            playedAny = true;
-          }
-          if (playedAny || speechQueueCancel) return;
-        }
+        // 2. Note: third-party translate_tts returns 404 on GitHub Pages, so rely on clean native voices
 
         // 3. If mostly-Amharic text has no Amharic voice on this browser, give a clear helpful tip
         //    (and still speak any English portion if present)
@@ -3507,7 +3496,7 @@ ${q.exp}`,
 </html></textarea>
           <button id="code-runner-run" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold hover:opacity-90">▶ Run Code / አስኪድ</button>
         </div>
-        <iframe id="code-runner-frame" sandbox="allow-scripts" class="w-full h-56 md:h-72 rounded-xl border border-slate-300 dark:border-slate-700 bg-white"></iframe>
+        <iframe id="code-runner-frame" sandbox="allow-scripts allow-modals" class="w-full h-56 md:h-72 rounded-xl border border-slate-300 dark:border-slate-700 bg-white"></iframe>
       </div>
     </div>
   </div>
