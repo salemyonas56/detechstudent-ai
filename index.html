@@ -3060,7 +3060,7 @@ ${q.exp}`,
         return String(text || '')
           .replace(/\*\*|__|`/g, '')
           .replace(/https?:\/\/\S+/g, '')
-          .replace(/[#>*_]+/g, ' ')
+          .replace(/[#>*_•→←↑↓✓✗✅❌🔊🔇⚠💡⚡🎓📚]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
@@ -3159,23 +3159,46 @@ ${q.exp}`,
         });
       }
 
+      function waitForVoices() {
+        return new Promise((resolve) => {
+          if (!('speechSynthesis' in window)) return resolve([]);
+          const existing = window.speechSynthesis.getVoices() || [];
+          if (existing.length > 0) return resolve(existing);
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            resolve(window.speechSynthesis.getVoices() || []);
+          };
+          const timer = setTimeout(finish, 400);
+          window.speechSynthesis.onvoiceschanged = () => {
+            clearTimeout(timer);
+            finish();
+          };
+        });
+      }
+
       async function speakText(rawText) {
         const text = cleanForSpeech(rawText);
         if (!text) return;
         stopAllSpeech();
         speechQueueCancel = false;
-        const isAm = /[\u1200-\u137F]/.test(text);
+
+        // Smart majority-language detection (so mostly-English messages with 1 Amharic word still speak cleanly!)
+        const amChars = (text.match(/[\u1200-\u137F]/g) || []).length;
+        const enChars = (text.match(/[A-Za-z]/g) || []).length;
+        const isAm = amChars > 0 && (enChars === 0 || (amChars / (amChars + enChars)) >= 0.25);
         const langCode = isAm ? 'am' : 'en';
 
-        // 1. Try native browser voice ONLY if device actually has a matching Amharic/English voice
-        const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+        // 1. Wait briefly for browser voices (Chrome often returns [] on first call)
+        const voices = await waitForVoices();
         const hasNativeVoice = voices.some(v => v.lang && v.lang.toLowerCase().startsWith(langCode));
         if (hasNativeVoice) {
           const ok = await playNativeTTS(text, isAm);
           if (ok || speechQueueCancel) return;
         }
 
-        // 2. Real free online audio playback (fixes silent Amharic TTS on Windows/iPhone/Android!)
+        // 2. Try free online audio playback (for devices lacking native voice)
         if (navigator.onLine) {
           const chunks = splitSpeechChunks(text, 160);
           let playedAny = false;
@@ -3188,10 +3211,24 @@ ${q.exp}`,
           if (playedAny || speechQueueCancel) return;
         }
 
-        // 3. Final fallback to native speechSynthesis with any available voice
-        const ok2 = await playNativeTTS(text, isAm);
+        // 3. If mostly-Amharic text has no Amharic voice on this browser, give a clear helpful tip
+        //    (and still speak any English portion if present)
+        if (isAm && !hasNativeVoice) {
+          const englishOnly = text.replace(/[\u1200-\u137F]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const hasEnVoice = voices.some(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+          if (englishOnly.length > 8 && hasEnVoice) {
+            await playNativeTTS(englishOnly, false);
+          }
+          if (typeof window.detechShowToast === 'function') {
+            window.detechShowToast('የአማርኛ ድምጽ በዚህ ብራውዘር ውስጥ የለም — በMicrosoft Edge ወይም በስልክ ይሞክሩ', 'amber');
+          }
+          return;
+        }
+
+        // 4. Final fallback to native speechSynthesis
+        const ok2 = await playNativeTTS(text, false);
         if (!ok2 && typeof window.detechShowToast === 'function') {
-          window.detechShowToast('ድምጹን ማጫወት አልተቻለም — ኢንተርኔት ወይም የስልክ/ፒሲ ድምጽ ያረጋግጡ', 'amber');
+          window.detechShowToast('ድምጹን ማጫወት አልተቻለም — የስልክ/ፒሲ ድምጽ ያረጋግጡ', 'amber');
         }
       }
 
