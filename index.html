@@ -302,6 +302,15 @@
           >
             <i data-lucide="code-2" class="w-4 h-4"></i>
           </button>
+          <button
+            id="chat-video-btn"
+            type="button"
+            title="Script-to-Video Studio / ቪዲዮ ፍጠር"
+            aria-label="Open Script to Video Studio"
+            class="flex p-2 sm:px-2.5 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-purple-500 text-purple-600 dark:text-purple-400 transition-all items-center justify-center shrink-0"
+          >
+            <i data-lucide="film" class="w-4 h-4"></i>
+          </button>
           <input
             id="chat-input"
             type="text"
@@ -3529,6 +3538,240 @@ ${q.exp}`,
 <body style="font-family:sans-serif;text-align:center;padding:24px;background:#0f172a;color:#fff">
   <h2 style="color:#38bdf8">ሰላም from De Tech! 🚀</h2>
   <button onclick="alert('Awesome job coding!')" style="padding:10px 18px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-weight:bold;cursor:pointer">Click Me</button>
+
+  <!-- De Tech v30: Free Script-to-Video Studio Modal -->
+  <div id="video-studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
+          <span>🎬</span>
+          <span>De Tech Script-to-Video Studio</span>
+        </div>
+        <button id="video-studio-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition-colors">✕</button>
+      </div>
+      <div class="p-4 overflow-auto space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ስክሪፕት (እያንዳንዱ መስመር = 1 ትዕይንት / Scene)</label>
+          <textarea id="vs-script" rows="4" class="w-full rounded-xl p-3 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Write each scene on a new line...">Welcome to De Tech, Ethiopia's free student AI.
+Ask questions in Amharic or English anytime.
+Solve math photos, read PDFs, and learn faster.
+Built by Salem Yonas for every student.</textarea>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <select id="vs-format" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-medium">
+            <option value="1280x720">Landscape HD (16:9)</option>
+            <option value="720x1280">TikTok / Reels (9:16)</option>
+          </select>
+          <select id="vs-duration" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-medium">
+            <option value="3">3s / scene</option>
+            <option value="4" selected>4s / scene</option>
+            <option value="5">5s / scene</option>
+          </select>
+          <button id="vs-create-btn" type="button" class="ml-auto px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white font-bold">▶ ቪዲዮ ፍጠር (Create Video)</button>
+        </div>
+        <div id="vs-status" class="text-xs font-medium text-indigo-500 min-h-[18px]"></div>
+        <canvas id="vs-canvas" class="hidden w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950"></canvas>
+        <div id="vs-result-wrap" class="hidden space-y-2">
+          <video id="vs-video" controls class="w-full max-h-72 rounded-xl border border-slate-300 dark:border-slate-700 bg-black"></video>
+          <a id="vs-download" download="De_Tech_Video.webm" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">⬇ ቪዲዮ አውርድ (.webm)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // De Tech v30: Free Client-Side Script-to-Video Studio (AI Scene Images + Ken Burns + Captions + WebM Export)
+    (function () {
+      const openBtn = document.getElementById('chat-video-btn');
+      const modal = document.getElementById('video-studio-modal');
+      const closeBtn = document.getElementById('video-studio-close');
+      const createBtn = document.getElementById('vs-create-btn');
+      const scriptEl = document.getElementById('vs-script');
+      const fmtEl = document.getElementById('vs-format');
+      const durEl = document.getElementById('vs-duration');
+      const statusEl = document.getElementById('vs-status');
+      const canvas = document.getElementById('vs-canvas');
+      const resultWrap = document.getElementById('vs-result-wrap');
+      const videoEl = document.getElementById('vs-video');
+      const dlEl = document.getElementById('vs-download');
+      let busy = false;
+
+      if (openBtn && modal) {
+        openBtn.addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+      }
+
+      function loadSceneImage(prompt, w, h) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          let settled = false;
+          const finish = (res) => { if (!settled) { settled = true; clearTimeout(t); resolve(res); } };
+          const t = setTimeout(() => finish(null), 9000);
+          img.onload = () => finish(img);
+          img.onerror = () => finish(null);
+          const clean = prompt.replace(/[^\w\s,.'!?-]/g, '').trim() || 'futuristic blue glowing student technology classroom';
+          img.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(clean + ', vibrant digital art, clean lighting')}?width=${w}&height=${h}&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
+        });
+      }
+
+      function wrapLines(ctx, text, maxW) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const wd of words) {
+          const test = (cur ? cur + ' ' : '') + wd;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = wd;
+          } else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines.slice(0, 4);
+      }
+
+      if (createBtn) {
+        createBtn.addEventListener('click', async () => {
+          if (busy) return;
+          const scenes = (scriptEl.value || '').split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 8);
+          if (!scenes.length) {
+            statusEl.textContent = 'እባክዎ ቢያንስ 1 መስመር ስክሪፕት ይጻፉ!';
+            return;
+          }
+          if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+            statusEl.textContent = 'ይህ ብራውዘር ቪዲዮ መቅዳትን አይደግፍም — Chrome ወይም Edge ይጠቀሙ።';
+            return;
+          }
+
+          busy = true;
+          createBtn.disabled = true;
+          resultWrap.classList.add('hidden');
+          const [W, H] = (fmtEl.value || '1280x720').split('x').map(Number);
+          const secPerScene = Math.max(2, Math.min(6, Number(durEl.value) || 4));
+          canvas.width = W;
+          canvas.height = H;
+          canvas.classList.remove('hidden');
+          const ctx = canvas.getContext('2d');
+
+          statusEl.textContent = `🎨 ${scenes.length} ትዕይንቶች እየተዘጋጁ ነው...`;
+          const imgs = await Promise.all(scenes.map(s => loadSceneImage(s, Math.min(W, 1024), Math.min(H, 1024))));
+
+          statusEl.textContent = '🎬 ቪዲዮው እየተቀረጸ ነው — እባክዎ ትንሽ ይጠብቁ...';
+          const stream = canvas.captureStream(30);
+          const chunks = [];
+          let mimeType = 'video/webm;codecs=vp9';
+          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm;codecs=vp8';
+          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+          const recorder = new MediaRecorder(stream, { mimeType });
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+          const donePromise = new Promise((resolve) => {
+            recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
+          });
+          recorder.start();
+
+          const palettes = [
+            ['#0f172a', '#312e81', '#0ea5e9'],
+            ['#090d1a', '#064e3b', '#10b981'],
+            ['#1e1b4b', '#581c87', '#ec4899'],
+            ['#0f172a', '#1e3a8a', '#38bdf8'],
+          ];
+          const totalFrames = scenes.length * secPerScene * 30;
+          let frame = 0;
+
+          await new Promise((resolve) => {
+            const drawTick = () => {
+              const sceneIdx = Math.min(scenes.length - 1, Math.floor(frame / (secPerScene * 30)));
+              const localProg = (frame % (secPerScene * 30)) / (secPerScene * 30);
+              const img = imgs[sceneIdx];
+              const caption = scenes[sceneIdx];
+
+              // Background (AI image with Ken Burns zoom, or vibrant gradient fallback)
+              if (img) {
+                const zoom = 1 + localProg * 0.1;
+                const iw = W * zoom, ih = H * zoom;
+                ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+              } else {
+                const p = palettes[sceneIdx % palettes.length];
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, p[0]);
+                grad.addColorStop(0.55, p[1]);
+                grad.addColorStop(1, p[2]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+              }
+
+              // Dark gradient overlay for crisp text readability
+              const ov = ctx.createLinearGradient(0, H * 0.45, 0, H);
+              ov.addColorStop(0, 'rgba(0,0,0,0.05)');
+              ov.addColorStop(1, 'rgba(0,0,0,0.82)');
+              ctx.fillStyle = ov;
+              ctx.fillRect(0, 0, W, H);
+
+              // De Tech badge top-left
+              ctx.fillStyle = 'rgba(15,23,42,0.72)';
+              ctx.fillRect(24, 24, 148, 38);
+              ctx.fillStyle = '#38bdf8';
+              ctx.font = 'bold 20px sans-serif';
+              ctx.textAlign = 'left';
+              ctx.fillText('De Tech AI', 40, 50);
+
+              // Caption text
+              const fontSize = Math.round(W * 0.042);
+              ctx.font = `bold ${fontSize}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#ffffff';
+              const lines = wrapLines(ctx, caption, W - 96);
+              const baseY = H - 70 - (lines.length - 1) * (fontSize + 12);
+              lines.forEach((ln, idx) => {
+                ctx.fillText(ln, W / 2, baseY + idx * (fontSize + 12));
+              });
+
+              // Progress bar at bottom
+              ctx.fillStyle = 'rgba(255,255,255,0.22)';
+              ctx.fillRect(0, H - 8, W, 8);
+              ctx.fillStyle = '#10b981';
+              ctx.fillRect(0, H - 8, W * ((frame + 1) / totalFrames), 8);
+
+              frame++;
+              if (frame < totalFrames) {
+                setTimeout(drawTick, 33);
+              } else {
+                resolve();
+              }
+            };
+            drawTick();
+          });
+
+          recorder.stop();
+          const blob = await donePromise;
+          const url = URL.createObjectURL(blob);
+          videoEl.src = url;
+          dlEl.href = url;
+          resultWrap.classList.remove('hidden');
+          statusEl.textContent = '✅ ቪዲዮው ዝግጁ ነው! ከታች ያጫውቱት ወይም ያውርዱት።';
+          busy = false;
+          createBtn.disabled = false;
+        });
+      }
+    })();
+  </script>
 </body>
 </html></textarea>
           <button id="code-runner-run" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold hover:opacity-90">▶ Run Code / አስኪድ</button>
