@@ -142,6 +142,11 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- De Tech v35: Worksheets, Leaderboard & Games Hub Button -->
+        <button id="hub-open-btn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 text-xs font-bold transition-colors whitespace-nowrap shrink-0" title="Grade 6/8/12 Worksheets, Leaderboard & Games">
+          <span>🎮</span>
+          <span class="hidden sm:inline">Play</span>
+        </button>
         <!-- Auto-Speak Toggle Button -->
         <button id="auto-speak-btn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-800 hover:border-emerald-400 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors" title="Speaker Auto-Read / በድምጽ አንብብ" aria-label="Toggle Auto Speak">
           <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-500"></i>
@@ -4099,6 +4104,425 @@ Built by Salem Yonas for every student.</textarea>
           createBtn.disabled = false;
         });
       }
+    })();
+  </script>
+
+
+  <!-- De Tech v35: Grade 6 / 8 / 12 Worksheets, Leaderboard & Action/Funny Games Hub -->
+  <div id="student-hub-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-2 sm:p-5">
+    <div class="w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+          <span>🏆</span>
+          <span>De Tech Student Zone</span>
+          <span id="hub-my-xp-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 font-bold">0 XP</span>
+        </div>
+        <button id="hub-close-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white transition-colors">✕</button>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="px-4 pt-3 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 flex-wrap">
+        <button type="button" data-hub-tab="worksheets" class="hub-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">📝 6/8/12 Worksheets</button>
+        <button type="button" data-hub-tab="leaderboard" class="hub-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🏆 Leaderboard</button>
+        <button type="button" data-hub-tab="games" class="hub-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎮 Games</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 overflow-auto flex-1 space-y-4">
+        <!-- TAB 1: Worksheets (Grade 6, 8, 12) -->
+        <div id="hub-panel-worksheets" class="space-y-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-ws-grade="6" class="ws-grade-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Grade 6</button>
+            <button type="button" data-ws-grade="8" class="ws-grade-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Grade 8 (Ministry)</button>
+            <button type="button" data-ws-grade="12" class="ws-grade-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Grade 12 (ESSLCE)</button>
+            <span id="ws-score-pill" class="ml-auto text-xs font-bold text-indigo-500"></span>
+          </div>
+          <div id="ws-questions-list" class="space-y-3"></div>
+          <div class="flex items-center gap-2">
+            <button id="ws-check-btn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-xs font-bold">✅ Check Answers &amp; Earn XP</button>
+            <button id="ws-reset-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↻ Reset</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: Leaderboard -->
+        <div id="hub-panel-leaderboard" class="hidden space-y-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="lb-player-name" type="text" maxlength="24" placeholder="Your Name / ስምህ..." class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 flex-1 min-w-[160px]" />
+            <button id="lb-save-name-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Name</button>
+          </div>
+          <div id="lb-list" class="space-y-2"></div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tip: Earn XP from **6/8/12 Worksheets** and **Games** to climb to **#1**! (Scores saved locally on your device.)</p>
+        </div>
+
+        <!-- TAB 3: Action & Funny Games -->
+        <div id="hub-panel-games" class="hidden space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-game-pick="action" class="game-pick-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white">🚀 Book Catcher (Action)</button>
+            <button type="button" data-game-pick="funny" class="game-pick-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">🤣 Funny Riddle Blitz</button>
+          </div>
+
+          <!-- Game A: Action Arcade -->
+          <div id="game-action-wrap" class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="ag-stats" class="text-indigo-500">Score: 0 | Lives: ❤️❤️❤️</span>
+              <button id="ag-start-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">▶ Start Game</button>
+            </div>
+            <canvas id="ag-canvas" width="600" height="320" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950 touch-none cursor-pointer"></canvas>
+            <div class="flex items-center justify-center gap-4 sm:hidden">
+              <button id="ag-left-btn" type="button" class="px-6 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-lg">⬅</button>
+              <button id="ag-right-btn" type="button" class="px-6 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-lg">➡</button>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Catch <b>📚 / ⭐ / 💡</b> (+10 XP) — Dodge <b>🐞 / 😴</b>! Move with Mouse, Touch, or ⬅ ➡ keys.</p>
+          </div>
+
+          <!-- Game B: Funny Riddle Blitz -->
+          <div id="game-funny-wrap" class="hidden space-y-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="fg-score" class="text-pink-500">Funny Points: 0</span>
+              <button id="fg-next-btn" type="button" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white font-bold">Next Joke Question ➡</button>
+            </div>
+            <div id="fg-question" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white"></div>
+            <div id="fg-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div id="fg-feedback" class="text-xs font-bold min-h-[20px]"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // De Tech v35: Worksheets (Grade 6, 8, 12), Leaderboard Ranking & Action/Funny Games
+    (function () {
+      const XP_KEY = 'detech_hub_xp_v1';
+      const NAME_KEY = 'detech_hub_name_v1';
+
+      let myXP = Number(localStorage.getItem(XP_KEY) || 0);
+      let myName = localStorage.getItem(NAME_KEY) || 'You (Student)';
+
+      const RIVALS = [
+        { name: 'Salem Yonas (Founder)', xp: 520, isFounder: true },
+        { name: 'Abebe K.', xp: 340 },
+        { name: 'Meron T.', xp: 290 },
+        { name: 'Dawit B.', xp: 210 },
+        { name: 'Hana M.', xp: 150 },
+        { name: 'Yonas G.', xp: 90 },
+      ];
+
+      function addXP(points) {
+        if (!points || points <= 0) return;
+        myXP += points;
+        localStorage.setItem(XP_KEY, String(myXP));
+        updateXPUI();
+      }
+      function updateXPUI() {
+        const badge = document.getElementById('hub-my-xp-badge');
+        if (badge) badge.textContent = `${myXP} XP`;
+      }
+
+      // Open / Close Modal
+      const openBtn = document.getElementById('hub-open-btn');
+      const modal = document.getElementById('student-hub-modal');
+      const closeBtn = document.getElementById('hub-close-btn');
+      if (openBtn && modal) {
+        openBtn.addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          updateXPUI();
+          renderLeaderboard();
+        });
+      }
+      const closeModal = () => {
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        agRunning = false;
+      };
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      // Sub-tab switching
+      document.querySelectorAll('.hub-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.hubTab;
+          document.querySelectorAll('.hub-tab-btn').forEach(b => {
+            const active = b.dataset.hubTab === target;
+            b.classList.toggle('bg-indigo-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-slate-100', !active);
+            b.classList.toggle('dark:bg-slate-800', !active);
+            b.classList.toggle('text-slate-700', !active);
+            b.classList.toggle('dark:text-slate-200', !active);
+          });
+          ['worksheets', 'leaderboard', 'games'].forEach(p => {
+            document.getElementById(`hub-panel-${p}`)?.classList.toggle('hidden', p !== target);
+          });
+          if (target === 'leaderboard') renderLeaderboard();
+          if (target !== 'games') agRunning = false;
+        });
+      });
+
+      // ----- WORKSHEETS (Grades 6, 8, 12) -----
+      const WORKSHEETS = {
+        '6': [
+          { q: '1. [Math] What is 3/4 of 80?', opts: ['40', '50', '60', '70'], a: 2, exp: '80 ÷ 4 = 20, and 20 × 3 = 60.' },
+          { q: '2. [Science] Which gas do green plants absorb during photosynthesis?', opts: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'], a: 1, exp: 'Plants absorb CO₂ and release O₂.' },
+          { q: '3. [English] Choose the correct plural of "child":', opts: ['childs', 'childes', 'children', 'childrens'], a: 2, exp: '"Children" is the irregular plural.' },
+          { q: '4. [Social] What is the capital city of Ethiopia?', opts: ['Hawassa', 'Bahir Dar', 'Addis Ababa', 'Mekelle'], a: 2, exp: 'Addis Ababa is the capital of Ethiopia.' },
+          { q: '5. [Math] Solve: 15 × 6 = ?', opts: ['80', '85', '90', '95'], a: 2, exp: '15 × 6 = 90.' },
+        ],
+        '8': [
+          { q: '1. [Math] If 2x + 4 = 18, what is x?', opts: ['5', '6', '7', '8'], a: 2, exp: '2x = 14 → x = 7.' },
+          { q: '2. [Physics] What is the SI unit of Force?', opts: ['Joule', 'Watt', 'Newton', 'Pascal'], a: 2, exp: 'Force is measured in Newtons (N).' },
+          { q: '3. [Biology] Which organelle is the powerhouse of the cell?', opts: ['Nucleus', 'Ribosome', 'Mitochondria', 'Vacuole'], a: 2, exp: 'Mitochondria generate ATP energy.' },
+          { q: '4. [Chemistry] What is the chemical symbol for Sodium?', opts: ['So', 'S', 'Na', 'Sd'], a: 2, exp: 'From Latin Natrium → Na.' },
+          { q: '5. [History] In what year (G.C.) was the Battle of Adwa fought?', opts: ['1888', '1896', '1904', '1936'], a: 1, exp: 'Ethiopia won at Adwa in 1896 G.C. (1888 E.C.).' },
+        ],
+        '12': [
+          { q: '1. [Math] What is the derivative of f(x) = 3x² + 5x?', opts: ['3x + 5', '6x + 5', '6x² + 5', '6x'], a: 1, exp: 'd/dx(3x²) = 6x, d/dx(5x) = 5.' },
+          { q: '2. [Physics] According to Ohm\'s Law, V = ?', opts: ['I / R', 'R / I', 'I × R', 'P × I'], a: 2, exp: 'Voltage equals Current × Resistance.' },
+          { q: '3. [Biology] Which molecule carries genetic instructions?', opts: ['Starch', 'DNA', 'Lipid', 'Glucose'], a: 1, exp: 'DNA stores genetic information.' },
+          { q: '4. [Chemistry] What is the pH of a neutral solution at 25°C?', opts: ['0', '5', '7', '14'], a: 2, exp: 'pH 7 is neutral; <7 acidic, >7 basic.' },
+          { q: '5. [Aptitude] Find the next number: 2, 6, 12, 20, ?', opts: ['26', '28', '30', '32'], a: 2, exp: 'Differences are +4, +6, +8, +10 → 20+10 = 30.' },
+        ],
+      };
+      let currentGrade = '6';
+      let wsChecked = false;
+
+      function renderWorksheet(grade) {
+        currentGrade = grade;
+        wsChecked = false;
+        const list = document.getElementById('ws-questions-list');
+        const pill = document.getElementById('ws-score-pill');
+        if (pill) pill.textContent = '';
+        if (!list) return;
+        const qs = WORKSHEETS[grade] || [];
+        list.innerHTML = qs.map((item, qi) => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${item.q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${item.opts.map((op, oi) => `
+                <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer hover:border-indigo-400">
+                  <input type="radio" name="ws-q-${qi}" value="${oi}" />
+                  <span>${op}</span>
+                </label>
+              `).join('')}
+            </div>
+            <div id="ws-fb-${qi}" class="text-[11px] font-medium"></div>
+          </div>
+        `).join('');
+      }
+
+      document.querySelectorAll('.ws-grade-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ws-grade-btn').forEach(b => {
+            const act = b.dataset.wsGrade === btn.dataset.wsGrade;
+            b.classList.toggle('bg-emerald-600', act);
+            b.classList.toggle('text-white', act);
+            b.classList.toggle('bg-slate-100', !act);
+            b.classList.toggle('dark:bg-slate-800', !act);
+          });
+          renderWorksheet(btn.dataset.wsGrade);
+        });
+      });
+
+      document.getElementById('ws-check-btn')?.addEventListener('click', () => {
+        if (wsChecked) return;
+        const qs = WORKSHEETS[currentGrade] || [];
+        let correct = 0;
+        qs.forEach((item, qi) => {
+          const picked = document.querySelector(`input[name="ws-q-${qi}"]:checked`);
+          const fb = document.getElementById(`ws-fb-${qi}`);
+          if (picked && Number(picked.value) === item.a) {
+            correct++;
+            if (fb) { fb.className = 'text-[11px] font-bold text-emerald-500'; fb.textContent = `✅ Correct! ${item.exp}`; }
+          } else {
+            if (fb) { fb.className = 'text-[11px] font-bold text-rose-500'; fb.textContent = `❌ Answer: ${item.opts[item.a]} — ${item.exp}`; }
+          }
+        });
+        wsChecked = true;
+        const earned = correct * 20;
+        addXP(earned);
+        const pill = document.getElementById('ws-score-pill');
+        if (pill) pill.textContent = `Score: ${correct}/${qs.length} (+${earned} XP)`;
+      });
+      document.getElementById('ws-reset-btn')?.addEventListener('click', () => renderWorksheet(currentGrade));
+      renderWorksheet('6');
+
+      // ----- LEADERBOARD -----
+      function renderLeaderboard() {
+        const list = document.getElementById('lb-list');
+        const input = document.getElementById('lb-player-name');
+        if (input && !input.value) input.value = myName;
+        if (!list) return;
+        const rows = [...RIVALS, { name: `${myName} (You)`, xp: myXP, isMe: true }]
+          .sort((a, b) => b.xp - a.xp);
+        list.innerHTML = rows.map((r, i) => {
+          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+          const cls = r.isMe
+            ? 'bg-emerald-500/15 border-emerald-500/60'
+            : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800';
+          return `
+            <div class="px-3 py-2.5 rounded-xl border flex items-center justify-between text-xs sm:text-sm ${cls}">
+              <div class="flex items-center gap-2 font-bold">
+                <span class="w-7 text-center">${medal}</span>
+                <span>${r.name}</span>
+              </div>
+              <span class="font-bold text-indigo-500">${r.xp} XP</span>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('lb-save-name-btn')?.addEventListener('click', () => {
+        const val = (document.getElementById('lb-player-name')?.value || '').trim();
+        if (val) {
+          myName = val.slice(0, 24);
+          localStorage.setItem(NAME_KEY, myName);
+          renderLeaderboard();
+        }
+      });
+
+      // ----- GAMES PICKER -----
+      document.querySelectorAll('.game-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pick = btn.dataset.gamePick;
+          document.querySelectorAll('.game-pick-btn').forEach(b => {
+            const act = b.dataset.gamePick === pick;
+            b.classList.toggle('bg-purple-600', act);
+            b.classList.toggle('text-white', act);
+            b.classList.toggle('bg-slate-100', !act);
+            b.classList.toggle('dark:bg-slate-800', !act);
+          });
+          document.getElementById('game-action-wrap')?.classList.toggle('hidden', pick !== 'action');
+          document.getElementById('game-funny-wrap')?.classList.toggle('hidden', pick !== 'funny');
+          if (pick === 'funny') { agRunning = false; renderFunnyQ(); }
+        });
+      });
+
+      // ----- GAME A: ACTION BOOK CATCHER -----
+      const agCanvas = document.getElementById('ag-canvas');
+      const agCtx = agCanvas ? agCanvas.getContext('2d') : null;
+      const agStats = document.getElementById('ag-stats');
+      let agRunning = false, agScore = 0, agLives = 3, agPlayerX = 270, agItems = [], agTick = 0;
+
+      function startActionGame() {
+        if (!agCanvas || !agCtx) return;
+        agRunning = true; agScore = 0; agLives = 3; agPlayerX = agCanvas.width / 2 - 28; agItems = []; agTick = 0;
+        loopAction();
+      }
+      function movePlayer(dx) {
+        if (!agCanvas) return;
+        agPlayerX = Math.max(0, Math.min(agCanvas.width - 56, agPlayerX + dx));
+      }
+      document.addEventListener('keydown', (e) => {
+        if (!agRunning) return;
+        if (e.key === 'ArrowLeft') movePlayer(-30);
+        if (e.key === 'ArrowRight') movePlayer(30);
+      });
+      if (agCanvas) {
+        agCanvas.addEventListener('pointermove', (e) => {
+          if (!agRunning) return;
+          const rect = agCanvas.getBoundingClientRect();
+          agPlayerX = Math.max(0, Math.min(agCanvas.width - 56, ((e.clientX - rect.left) / rect.width) * agCanvas.width - 28));
+        });
+      }
+      document.getElementById('ag-left-btn')?.addEventListener('click', () => movePlayer(-48));
+      document.getElementById('ag-right-btn')?.addEventListener('click', () => movePlayer(48));
+      document.getElementById('ag-start-btn')?.addEventListener('click', startActionGame);
+
+      function loopAction() {
+        if (!agRunning || !agCtx || !agCanvas) return;
+        agTick++;
+        const W = agCanvas.width, H = agCanvas.height;
+        agCtx.fillStyle = '#090d1a';
+        agCtx.fillRect(0, 0, W, H);
+
+        if (agTick % Math.max(22, 42 - Math.floor(agScore / 50)) === 0) {
+          const good = Math.random() < 0.7;
+          agItems.push({
+            x: 20 + Math.random() * (W - 40),
+            y: -20,
+            vy: 2.5 + Math.random() * 2 + Math.min(4, agScore / 120),
+            good,
+            icon: good ? ['📚', '⭐', '💡'][Math.floor(Math.random() * 3)] : ['🐞', '😴'][Math.floor(Math.random() * 2)],
+          });
+        }
+
+        agCtx.font = '28px sans-serif';
+        agCtx.textAlign = 'center';
+        for (let i = agItems.length - 1; i >= 0; i--) {
+          const it = agItems[i];
+          it.y += it.vy;
+          agCtx.fillText(it.icon, it.x, it.y);
+          const hit = it.y >= H - 48 && it.y <= H - 8 && it.x >= agPlayerX - 10 && it.x <= agPlayerX + 66;
+          if (hit) {
+            if (it.good) { agScore += 10; addXP(5); }
+            else { agLives -= 1; }
+            agItems.splice(i, 1);
+            continue;
+          }
+          if (it.y > H + 20) agItems.splice(i, 1);
+        }
+
+        // Player rocket/basket
+        agCtx.fillStyle = '#38bdf8';
+        agCtx.fillRect(agPlayerX, H - 30, 56, 12);
+        agCtx.font = '28px sans-serif';
+        agCtx.fillText('🚀', agPlayerX + 28, H - 34);
+
+        if (agStats) agStats.textContent = `Score: ${agScore} | Lives: ${'❤️'.repeat(Math.max(0, agLives))}`;
+        if (agLives <= 0) {
+          agRunning = false;
+          agCtx.fillStyle = 'rgba(0,0,0,0.72)';
+          agCtx.fillRect(0, 0, W, H);
+          agCtx.fillStyle = '#ffffff';
+          agCtx.font = 'bold 28px sans-serif';
+          agCtx.fillText(`Game Over! Score: ${agScore}`, W / 2, H / 2);
+          agCtx.font = '16px sans-serif';
+          agCtx.fillStyle = '#34d399';
+          agCtx.fillText('Click "Start Game" to play again & earn more XP!', W / 2, H / 2 + 34);
+          return;
+        }
+        requestAnimationFrame(loopAction);
+      }
+
+      // ----- GAME B: FUNNY RIDDLE BLITZ -----
+      const FUNNY_QS = [
+        { q: 'Why did the math book look so sad? 😭', opts: ['It forgot its lunch', 'It had too many problems', 'It lost its phone', 'It failed Amharic'], a: 1, msg: 'Classic! Too many problems! 😂 (+15 XP)' },
+        { q: 'Why was 6 afraid of 7? 😱', opts: ['7 had a WiFi password', 'Because 7 8 (ate) 9!', '7 was the teacher', '6 forgot homework'], a: 1, msg: '7 ate 9! Haha! (+15 XP)' },
+        { q: 'What is a computer\'s favorite snack? 🍪', opts: ['Injera', 'Microchips', 'Bananas', 'Chalk'], a: 1, msg: 'Microchips! Crunch! (+15 XP)' },
+        { q: 'Why did the student bring a ladder to school? 🪜', opts: ['To reach high school!', 'To fix the fan', 'For PE class', 'To hide from exams'], a: 0, msg: 'High school! 😂 (+15 XP)' },
+        { q: 'Which key helps students escape from tough exams? ⌨️', opts: ['Enter', 'Space', 'Esc (no, study first!)', 'Shift'], a: 2, msg: 'Nice try — study with De Tech first! 😄 (+15 XP)' },
+      ];
+      let fgIdx = 0, fgScore = 0;
+
+      function renderFunnyQ() {
+        const item = FUNNY_QS[fgIdx % FUNNY_QS.length];
+        const qEl = document.getElementById('fg-question');
+        const oEl = document.getElementById('fg-options');
+        const fEl = document.getElementById('fg-feedback');
+        if (qEl) qEl.textContent = item.q;
+        if (fEl) fEl.textContent = '';
+        if (!oEl) return;
+        oEl.innerHTML = item.opts.map((op, i) => `
+          <button type="button" data-fg-opt="${i}" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-pink-500 text-xs font-bold text-left">${op}</button>
+        `).join('');
+        oEl.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => {
+            if (Number(b.dataset.fgOpt) === item.a) {
+              fgScore += 15;
+              addXP(15);
+              if (fEl) { fEl.className = 'text-xs font-bold text-emerald-500'; fEl.textContent = `🎉 ${item.msg}`; }
+              document.getElementById('fg-score').textContent = `Funny Points: ${fgScore}`;
+            } else {
+              if (fEl) { fEl.className = 'text-xs font-bold text-amber-500'; fEl.textContent = '😅 Haha nope! Try another one!'; }
+            }
+          });
+        });
+      }
+      document.getElementById('fg-next-btn')?.addEventListener('click', () => { fgIdx++; renderFunnyQ(); });
+      renderFunnyQ();
+      updateXPUI();
     })();
   </script>
 
