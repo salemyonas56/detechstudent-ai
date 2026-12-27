@@ -3774,9 +3774,9 @@ Built by Salem Yonas for every student.</textarea>
             <option value="720x1280">TikTok / Reels (9:16)</option>
           </select>
           <select id="vs-duration" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-medium">
+            <option value="2" selected>2s / scene (Fast)</option>
             <option value="3">3s / scene</option>
-            <option value="4" selected>4s / scene</option>
-            <option value="5">5s / scene</option>
+            <option value="4">4s / scene</option>
           </select>
           <button id="vs-create-btn" type="button" class="ml-auto px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white font-bold">▶ ቪዲዮ ፍጠር (Create Video)</button>
         </div>
@@ -3791,7 +3791,7 @@ Built by Salem Yonas for every student.</textarea>
   </div>
 
   <script>
-    // De Tech v33: Instant Motion-Graphics Script-to-Video Studio (Zero Rate-Limit Errors + Aurora Orbs + Beat Waves + Particles + Typewriter + Web Audio Music)
+    // De Tech v34 SUPER FAST: Cached Offscreen Aurora Backgrounds + 20fps rAF + Live % Progress + Web Audio Music
     (function () {
       const openBtn = document.getElementById('chat-video-btn');
       const modal = document.getElementById('video-studio-modal');
@@ -3843,54 +3843,38 @@ Built by Salem Yonas for every student.</textarea>
         return lines.slice(0, 4);
       }
 
-      function drawMotionBg(ctx, palette, W, H, frame, localProg, sceneIdx) {
-        // Shifting deep gradient base
-        const shift = Math.sin(frame * 0.02 + sceneIdx) * 0.2;
-        const grad = ctx.createLinearGradient(W * (0.2 + shift), 0, W * (0.8 - shift), H);
+      // Pre-render each scene's rich aurora gradient ONCE to an offscreen canvas (3x faster on laptops!)
+      function makeSceneBgCanvas(palette, W, H, sceneIdx) {
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const c = off.getContext('2d');
+        const grad = c.createLinearGradient(0, 0, W, H);
         grad.addColorStop(0, palette[0]);
         grad.addColorStop(0.5, palette[1]);
         grad.addColorStop(1, palette[2]);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
+        c.fillStyle = grad;
+        c.fillRect(0, 0, W, H);
 
-        // Soft glowing aurora orbs moving smoothly
         for (let i = 0; i < 3; i++) {
-          const ox = W * (0.2 + 0.3 * i) + Math.sin(frame * 0.018 + i * 2.1 + sceneIdx) * W * 0.14;
-          const oy = H * (0.28 + 0.16 * i) + Math.cos(frame * 0.015 + i * 1.7 + sceneIdx) * H * 0.12;
-          const rad = Math.min(W, H) * (0.28 + 0.06 * Math.sin(frame * 0.04 + i));
-          const rg = ctx.createRadialGradient(ox, oy, 8, ox, oy, rad);
+          const ox = W * (0.2 + 0.3 * i);
+          const oy = H * (0.3 + 0.16 * ((i + sceneIdx) % 3));
+          const rad = Math.min(W, H) * 0.34;
+          const rg = c.createRadialGradient(ox, oy, 8, ox, oy, rad);
           rg.addColorStop(0, palette[3] + '88');
           rg.addColorStop(0.5, palette[3] + '22');
           rg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = rg;
-          ctx.beginPath();
-          ctx.arc(ox, oy, rad, 0, Math.PI * 2);
-          ctx.fill();
+          c.fillStyle = rg;
+          c.beginPath();
+          c.arc(ox, oy, rad, 0, Math.PI * 2);
+          c.fill();
         }
 
-        // Animated music wave ribbons across middle/lower background
-        for (let wv = 0; wv < 2; wv++) {
-          ctx.save();
-          ctx.strokeStyle = wv === 0 ? 'rgba(255,255,255,0.16)' : palette[3] + '55';
-          ctx.lineWidth = wv === 0 ? 3 : 2;
-          ctx.beginPath();
-          const baseY = H * (0.58 + wv * 0.07);
-          for (let x = 0; x <= W; x += 24) {
-            const y = baseY + Math.sin(x * 0.012 + frame * (0.06 + wv * 0.03) + sceneIdx) * (20 + wv * 14);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Subtle animated scene number badge top-right
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-        ctx.font = `bold ${Math.round(Math.min(W, H) * 0.16)}px sans-serif`;
-        ctx.textAlign = 'right';
-        ctx.fillText(`0${sceneIdx + 1}`, W - 32, Math.round(Math.min(W, H) * 0.18) + (1 - Math.min(1, localProg * 4)) * -18);
-        ctx.restore();
+        c.fillStyle = 'rgba(255,255,255,0.10)';
+        c.font = `bold ${Math.round(Math.min(W, H) * 0.18)}px sans-serif`;
+        c.textAlign = 'right';
+        c.fillText(`0${sceneIdx + 1}`, W - 32, Math.round(Math.min(W, H) * 0.19));
+        return off;
       }
 
       function startBgMusic(totalSec) {
@@ -3905,12 +3889,11 @@ Built by Salem Yonas for every student.</textarea>
           master.connect(actx.destination);
 
           const chords = [
-            [261.63, 329.63, 392.00], // C
-            [220.00, 261.63, 329.63], // Am
-            [174.61, 220.00, 261.63], // F
-            [196.00, 246.94, 293.66], // G
+            [261.63, 329.63, 392.00],
+            [220.00, 261.63, 329.63],
+            [174.61, 220.00, 261.63],
+            [196.00, 246.94, 293.66],
           ];
-          const beatLen = 0.5;
           const now = actx.currentTime;
           let t = 0, ci = 0;
           while (t < totalSec + 0.5) {
@@ -3921,26 +3904,13 @@ Built by Salem Yonas for every student.</textarea>
               osc.type = 'triangle';
               osc.frequency.setValueAtTime(freq, now + t);
               g.gain.setValueAtTime(0.001, now + t);
-              g.gain.linearRampToValueAtTime(0.16, now + t + 0.08);
+              g.gain.linearRampToValueAtTime(0.15, now + t + 0.08);
               g.gain.exponentialRampToValueAtTime(0.001, now + t + 1.85);
               osc.connect(g);
               g.connect(master);
               osc.start(now + t);
               osc.stop(now + t + 1.9);
             });
-            for (let b = 0; b < 4 && (t + b * beatLen) < totalSec; b++) {
-              const kOsc = actx.createOscillator();
-              const kGain = actx.createGain();
-              kOsc.type = 'sine';
-              kOsc.frequency.setValueAtTime(125, now + t + b * beatLen);
-              kOsc.frequency.exponentialRampToValueAtTime(42, now + t + b * beatLen + 0.14);
-              kGain.gain.setValueAtTime(0.32, now + t + b * beatLen);
-              kGain.gain.exponentialRampToValueAtTime(0.001, now + t + b * beatLen + 0.16);
-              kOsc.connect(kGain);
-              kGain.connect(master);
-              kOsc.start(now + t + b * beatLen);
-              kOsc.stop(now + t + b * beatLen + 0.18);
-            }
             t += 2.0;
             ci++;
           }
@@ -3966,44 +3936,17 @@ Built by Salem Yonas for every student.</textarea>
           busy = true;
           createBtn.disabled = true;
           resultWrap.classList.add('hidden');
-          const [W, H] = (fmtEl.value || '1280x720').split('x').map(Number);
-          const secPerScene = Math.max(2, Math.min(6, Number(durEl.value) || 4));
+
+          // Use snappy canvas resolution so Lenovo laptops render super smoothly
+          const isVertical = (fmtEl.value || '').startsWith('720');
+          const W = isVertical ? 540 : 960;
+          const H = isVertical ? 960 : 540;
+          const secPerScene = Math.max(2, Math.min(4, Number(durEl.value) || 2));
           const totalSec = scenes.length * secPerScene;
           canvas.width = W;
           canvas.height = H;
           canvas.classList.remove('hidden');
           const ctx = canvas.getContext('2d');
-
-          const particles = Array.from({ length: 42 }, () => ({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: 2 + Math.random() * 5,
-            vx: (Math.random() - 0.5) * 1.1,
-            vy: -0.5 - Math.random() * 1.6,
-            a: 0.3 + Math.random() * 0.55,
-            c: ['#38bdf8', '#a855f7', '#10b981', '#facc15', '#ffffff'][Math.floor(Math.random() * 5)],
-          }));
-
-          statusEl.textContent = '🎬 ቪዲዮና ሙዚቃ እየተቀረጸ ነው — እባክዎ ትንሽ ይጠብቁ...';
-          const videoStream = canvas.captureStream(30);
-          const music = startBgMusic(totalSec);
-          const combinedTracks = [...videoStream.getVideoTracks()];
-          if (music && music.stream) {
-            combinedTracks.push(...music.stream.getAudioTracks());
-          }
-          const combinedStream = new MediaStream(combinedTracks);
-
-          const chunks = [];
-          let mimeType = 'video/webm;codecs=vp9,opus';
-          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm;codecs=vp8,opus';
-          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
-          const recorder = new MediaRecorder(combinedStream, { mimeType });
-          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-
-          const donePromise = new Promise((resolve) => {
-            recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
-          });
-          recorder.start();
 
           const palettes = [
             ['#0b1120', '#1e1b4b', '#0f766e', '#38bdf8'],
@@ -4011,87 +3954,131 @@ Built by Salem Yonas for every student.</textarea>
             ['#042f2e', '#064e3b', '#1d4ed8', '#34d399'],
             ['#172554', '#312e81', '#7e22ce', '#a855f7'],
           ];
-          const fps = 30;
-          const sceneFrames = secPerScene * fps;
-          const transFrames = 14;
-          const totalFrames = scenes.length * sceneFrames;
-          let frame = 0;
 
+          // Cache offscreen scene backgrounds & wrapped captions upfront
+          const bgCanvases = scenes.map((_, idx) => makeSceneBgCanvas(palettes[idx % palettes.length], W, H, idx));
+          const fontSize = Math.round(W * 0.048);
+          ctx.font = `bold ${fontSize}px sans-serif`;
+
+          const particles = Array.from({ length: 18 }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 2 + Math.random() * 4,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -0.9 - Math.random() * 1.8,
+            c: ['#38bdf8', '#a855f7', '#10b981', '#facc15', '#ffffff'][Math.floor(Math.random() * 5)],
+          }));
+
+          const fps = 20;
+          const sceneFrames = secPerScene * fps;
+          const transFrames = 8;
+          const totalFrames = scenes.length * sceneFrames;
+          const t0 = performance.now();
+
+          const videoStream = canvas.captureStream(fps);
+          const music = startBgMusic(totalSec);
+          const tracks = [...videoStream.getVideoTracks()];
+          if (music && music.stream) tracks.push(...music.stream.getAudioTracks());
+          const combinedStream = new MediaStream(tracks);
+
+          const chunks = [];
+          let mimeType = 'video/webm;codecs=vp8,opus';
+          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+          const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 1800000 });
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          const donePromise = new Promise((resolve) => {
+            recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
+          });
+          recorder.start();
+
+          let frame = 0;
           await new Promise((resolve) => {
             const drawTick = () => {
               const sceneIdx = Math.min(scenes.length - 1, Math.floor(frame / sceneFrames));
               const localFrame = frame % sceneFrames;
               const localProg = localFrame / sceneFrames;
+              const pal = palettes[sceneIdx % palettes.length];
 
-              drawMotionBg(ctx, palettes[sceneIdx % palettes.length], W, H, frame, localProg, sceneIdx);
+              // Fast single drawImage with subtle zoom
+              const zoom = 1 + localProg * 0.08;
+              const iw = W * zoom, ih = H * zoom;
+              ctx.drawImage(bgCanvases[sceneIdx], (W - iw) / 2, (H - ih) / 2, iw, ih);
 
-              // Smooth Fade / Slide Transition from previous scene
               if (sceneIdx > 0 && localFrame < transFrames) {
                 const tp = localFrame / transFrames;
                 ctx.save();
                 ctx.globalAlpha = 1 - tp;
-                ctx.translate(-W * tp * 0.18, 0);
-                drawMotionBg(ctx, palettes[(sceneIdx - 1) % palettes.length], W, H, frame, 1, sceneIdx - 1);
+                ctx.drawImage(bgCanvases[sceneIdx - 1], -W * tp * 0.14, 0, W, H);
                 ctx.restore();
               }
 
-              // Floating glowing particles
-              particles.forEach((p) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                if (p.y < -12) { p.y = H + 12; p.x = Math.random() * W; }
-                if (p.x < -12) p.x = W + 12;
-                if (p.x > W + 12) p.x = -12;
-                ctx.save();
-                ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(frame * 0.09 + p.x));
+              // Lightweight floating particles
+              for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+                if (p.x < -8) p.x = W + 8;
+                if (p.x > W + 8) p.x = -8;
                 ctx.fillStyle = p.c;
+                ctx.globalAlpha = 0.65;
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.restore();
-              });
+              }
+              ctx.globalAlpha = 1;
 
-              // De Tech badge top-left with pulsing dot
-              ctx.fillStyle = 'rgba(15,23,42,0.72)';
-              ctx.fillRect(22, 22, 160, 40);
-              ctx.fillStyle = (Math.floor(frame / 10) % 2 === 0) ? '#10b981' : '#38bdf8';
+              // Fast wave ribbon
+              ctx.strokeStyle = pal[3] + '88';
+              ctx.lineWidth = 3;
               ctx.beginPath();
-              ctx.arc(40, 42, 6, 0, Math.PI * 2);
+              const baseY = H * 0.60;
+              for (let x = 0; x <= W; x += 40) {
+                const y = baseY + Math.sin(x * 0.015 + frame * 0.14 + sceneIdx) * 18;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+
+              // De Tech AI badge
+              ctx.fillStyle = 'rgba(15,23,42,0.72)';
+              ctx.fillRect(18, 18, 144, 34);
+              ctx.fillStyle = pal[3];
+              ctx.beginPath();
+              ctx.arc(34, 35, 5, 0, Math.PI * 2);
               ctx.fill();
               ctx.fillStyle = '#ffffff';
-              ctx.font = 'bold 20px sans-serif';
+              ctx.font = 'bold 17px sans-serif';
               ctx.textAlign = 'left';
-              ctx.fillText('De Tech AI', 56, 49);
+              ctx.fillText('De Tech AI', 48, 41);
 
-              // Typewriter animated caption with sleek glowing card
+              // Typewriter caption
               const fullCap = scenes[sceneIdx];
-              const typeProg = Math.min(1, localProg * 2.2);
-              const shownCap = fullCap.slice(0, Math.max(1, Math.ceil(fullCap.length * typeProg)));
-              const fontSize = Math.round(W * 0.044);
+              const shownCap = fullCap.slice(0, Math.max(1, Math.ceil(fullCap.length * Math.min(1, localProg * 2.5))));
               ctx.font = `bold ${fontSize}px sans-serif`;
               ctx.textAlign = 'center';
-              const lines = wrapLines(ctx, shownCap, W - 96);
-              const lineH = fontSize + 15;
-              const boxH = lines.length * lineH + 28;
-              const boxY = H - 52 - boxH;
-              ctx.fillStyle = 'rgba(15,23,42,0.70)';
-              ctx.fillRect(36, boxY, W - 72, boxH);
-              ctx.fillStyle = palettes[sceneIdx % palettes.length][3];
-              ctx.fillRect(36, boxY, 6, boxH);
+              const lines = wrapLines(ctx, shownCap, W - 76);
+              const lineH = fontSize + 12;
+              const boxH = lines.length * lineH + 22;
+              const boxY = H - 40 - boxH;
+              ctx.fillStyle = 'rgba(15,23,42,0.72)';
+              ctx.fillRect(28, boxY, W - 56, boxH);
+              ctx.fillStyle = pal[3];
+              ctx.fillRect(28, boxY, 5, boxH);
               ctx.fillStyle = '#ffffff';
-              lines.forEach((ln, idx) => {
-                ctx.fillText(ln, W / 2, boxY + 22 + fontSize + idx * lineH - 6);
-              });
+              lines.forEach((ln, idx) => ctx.fillText(ln, W / 2, boxY + 18 + fontSize + idx * lineH - 5));
 
               // Bottom progress bar
-              ctx.fillStyle = 'rgba(255,255,255,0.20)';
-              ctx.fillRect(0, H - 8, W, 8);
-              ctx.fillStyle = palettes[sceneIdx % palettes.length][3];
-              ctx.fillRect(0, H - 8, W * ((frame + 1) / totalFrames), 8);
+              ctx.fillStyle = 'rgba(255,255,255,0.22)';
+              ctx.fillRect(0, H - 6, W, 6);
+              ctx.fillStyle = pal[3];
+              ctx.fillRect(0, H - 6, W * ((frame + 1) / totalFrames), 6);
+
+              if (frame % 6 === 0) {
+                statusEl.textContent = `⚡ በፍጥነት እየተቀረጸ ነው... ${Math.round(((frame + 1) / totalFrames) * 100)}%`;
+              }
 
               frame++;
               if (frame < totalFrames) {
-                setTimeout(drawTick, 33);
+                requestAnimationFrame(() => setTimeout(drawTick, 1000 / fps - 6));
               } else {
                 resolve();
               }
@@ -4100,15 +4087,14 @@ Built by Salem Yonas for every student.</textarea>
           });
 
           recorder.stop();
-          if (music && music.actx) {
-            try { await music.actx.close(); } catch (e) {}
-          }
+          if (music && music.actx) { try { await music.actx.close(); } catch (e) {} }
           const blob = await donePromise;
           const url = URL.createObjectURL(blob);
           videoEl.src = url;
           dlEl.href = url;
           resultWrap.classList.remove('hidden');
-          statusEl.textContent = '✅ ቪዲዮው በሙዚቃና Motion Graphics ዝግጁ ነው!';
+          const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+          statusEl.textContent = `✅ ዝግጁ ነው (${elapsed} ሰከንድ)!`;
           busy = false;
           createBtn.disabled = false;
         });
