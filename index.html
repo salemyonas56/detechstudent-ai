@@ -4160,6 +4160,7 @@ Built by Salem Yonas for every student.</textarea>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" data-game-pick="action" class="game-pick-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white">🚀 Book Catcher (Action)</button>
             <button type="button" data-game-pick="funny" class="game-pick-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">🤣 Funny Riddle Blitz</button>
+            <button type="button" data-game-pick="arena" class="game-pick-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">🎯 Cyber Arena (Shooter)</button>
           </div>
 
           <!-- Game A: Action Arcade -->
@@ -4185,6 +4186,19 @@ Built by Salem Yonas for every student.</textarea>
             <div id="fg-question" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white"></div>
             <div id="fg-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
             <div id="fg-feedback" class="text-xs font-bold min-h-[20px]"></div>
+          </div>
+
+          <!-- Game C: Cyber Arena (Sci-Fi COD-Style Drone Shooter) -->
+          <div id="game-arena-wrap" class="hidden space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs font-bold">
+              <span id="ca-stats" class="text-cyan-400">Wave: 1 | Score: 0 | HP: 100 | Ammo: 12</span>
+              <div class="flex items-center gap-1.5">
+                <button id="ca-reload-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-white font-bold">🔄 Reload (R)</button>
+                <button id="ca-start-btn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold">▶ Start Arena</button>
+              </div>
+            </div>
+            <canvas id="ca-canvas" width="640" height="340" class="w-full rounded-xl border border-cyan-500/40 bg-slate-950 touch-none cursor-crosshair"></canvas>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Move: <b>WASD / Arrows</b> • Aim &amp; Shoot: <b>Mouse Click / Tap</b> • Reload: <b>R</b> — Destroy Cyber Drones (🤖/👾) to earn <b>XP</b>!</p>
           </div>
         </div>
       </div>
@@ -4236,7 +4250,7 @@ Built by Salem Yonas for every student.</textarea>
         if (!modal) return;
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-        agRunning = false;
+        agRunning = false; caRunning = false;
       };
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
@@ -4258,7 +4272,7 @@ Built by Salem Yonas for every student.</textarea>
             document.getElementById(`hub-panel-${p}`)?.classList.toggle('hidden', p !== target);
           });
           if (target === 'leaderboard') renderLeaderboard();
-          if (target !== 'games') agRunning = false;
+          if (target !== 'games') { agRunning = false; caRunning = false; }
         });
       });
 
@@ -4395,7 +4409,10 @@ Built by Salem Yonas for every student.</textarea>
           });
           document.getElementById('game-action-wrap')?.classList.toggle('hidden', pick !== 'action');
           document.getElementById('game-funny-wrap')?.classList.toggle('hidden', pick !== 'funny');
-          if (pick === 'funny') { agRunning = false; renderFunnyQ(); }
+          document.getElementById('game-arena-wrap')?.classList.toggle('hidden', pick !== 'arena');
+          if (pick === 'funny') { agRunning = false; caRunning = false; renderFunnyQ(); }
+          if (pick === 'action') { caRunning = false; }
+          if (pick === 'arena') { agRunning = false; drawArenaIdle(); }
         });
       });
 
@@ -4521,6 +4538,270 @@ Built by Salem Yonas for every student.</textarea>
         });
       }
       document.getElementById('fg-next-btn')?.addEventListener('click', () => { fgIdx++; renderFunnyQ(); });
+      // ----- GAME C: CYBER ARENA (SCI-FI COD-STYLE DRONE SHOOTER) -----
+      const caCanvas = document.getElementById('ca-canvas');
+      const caCtx = caCanvas ? caCanvas.getContext('2d') : null;
+      const caStats = document.getElementById('ca-stats');
+      let caRunning = false, caScore = 0, caWave = 1, caHP = 100, caAmmo = 12, caMaxAmmo = 12;
+      let caReloading = false, caKeys = {}, caAim = { x: 400, y: 170 };
+      let caPlayer = { x: 320, y: 170, r: 14 };
+      let caBullets = [], caEnemies = [], caSparks = [], caTick = 0, caSpawned = 0, caWaveTarget = 6;
+      let caAudio = null;
+
+      function playLaserSound() {
+        try {
+          if (!caAudio) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) caAudio = new AC();
+          }
+          if (!caAudio) return;
+          const o = caAudio.createOscillator();
+          const g = caAudio.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(760, caAudio.currentTime);
+          o.frequency.exponentialRampToValueAtTime(180, caAudio.currentTime + 0.08);
+          g.gain.setValueAtTime(0.06, caAudio.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, caAudio.currentTime + 0.09);
+          o.connect(g); g.connect(caAudio.destination);
+          o.start(); o.stop(caAudio.currentTime + 0.1);
+        } catch (e) {}
+      }
+
+      function drawArenaIdle() {
+        if (!caCtx || !caCanvas || caRunning) return;
+        const W = caCanvas.width, H = caCanvas.height;
+        caCtx.fillStyle = '#070b14';
+        caCtx.fillRect(0, 0, W, H);
+        caCtx.strokeStyle = 'rgba(56,189,248,0.12)';
+        for (let x = 0; x < W; x += 40) { caCtx.beginPath(); caCtx.moveTo(x, 0); caCtx.lineTo(x, H); caCtx.stroke(); }
+        for (let y = 0; y < H; y += 40) { caCtx.beginPath(); caCtx.moveTo(0, y); caCtx.lineTo(W, y); caCtx.stroke(); }
+        caCtx.fillStyle = '#38bdf8';
+        caCtx.font = 'bold 26px sans-serif';
+        caCtx.textAlign = 'center';
+        caCtx.fillText('CYBER ARENA', W / 2, H / 2 - 10);
+        caCtx.fillStyle = '#cbd5e1';
+        caCtx.font = '14px sans-serif';
+        caCtx.fillText('Click "Start Arena" to battle Cyber Drones!', W / 2, H / 2 + 20);
+      }
+
+      function caReload() {
+        if (caReloading || !caRunning || caAmmo === caMaxAmmo) return;
+        caReloading = true;
+        updateArenaStats();
+        setTimeout(() => {
+          caAmmo = caMaxAmmo;
+          caReloading = false;
+          updateArenaStats();
+        }, 700);
+      }
+
+      function updateArenaStats() {
+        if (caStats) {
+          caStats.textContent = `Wave: ${caWave} | Score: ${caScore} | HP: ${Math.max(0, caHP)} | Ammo: ${caReloading ? 'Reloading...' : caAmmo + '/' + caMaxAmmo}`;
+        }
+      }
+
+      function startArena() {
+        if (!caCanvas || !caCtx) return;
+        caRunning = true; caScore = 0; caWave = 1; caHP = 100; caAmmo = caMaxAmmo; caReloading = false;
+        caPlayer = { x: caCanvas.width / 2, y: caCanvas.height / 2, r: 14 };
+        caBullets = []; caEnemies = []; caSparks = []; caTick = 0; caSpawned = 0; caWaveTarget = 6;
+        updateArenaStats();
+        loopArena();
+      }
+
+      function caShoot(targetX, targetY) {
+        if (!caRunning || caReloading) return;
+        if (caAmmo <= 0) { caReload(); return; }
+        caAmmo--;
+        const dx = targetX - caPlayer.x, dy = targetY - caPlayer.y;
+        const len = Math.hypot(dx, dy) || 1;
+        caBullets.push({ x: caPlayer.x, y: caPlayer.y, vx: (dx / len) * 9.5, vy: (dy / len) * 9.5, life: 70 });
+        playLaserSound();
+        updateArenaStats();
+        if (caAmmo === 0) caReload();
+      }
+
+      document.getElementById('ca-start-btn')?.addEventListener('click', startArena);
+      document.getElementById('ca-reload-btn')?.addEventListener('click', caReload);
+      document.addEventListener('keydown', (e) => {
+        caKeys[e.key.toLowerCase()] = true;
+        if (caRunning && e.key.toLowerCase() === 'r') caReload();
+      });
+      document.addEventListener('keyup', (e) => { caKeys[e.key.toLowerCase()] = false; });
+
+      if (caCanvas) {
+        const getPos = (e) => {
+          const rect = caCanvas.getBoundingClientRect();
+          return {
+            x: ((e.clientX - rect.left) / rect.width) * caCanvas.width,
+            y: ((e.clientY - rect.top) / rect.height) * caCanvas.height,
+          };
+        };
+        caCanvas.addEventListener('pointermove', (e) => { caAim = getPos(e); });
+        caCanvas.addEventListener('pointerdown', (e) => {
+          const p = getPos(e);
+          caAim = p;
+          caShoot(p.x, p.y);
+        });
+      }
+
+      function spawnDrone() {
+        const W = caCanvas.width, H = caCanvas.height;
+        const edge = Math.floor(Math.random() * 4);
+        let x = 0, y = 0;
+        if (edge === 0) { x = Math.random() * W; y = -18; }
+        else if (edge === 1) { x = W + 18; y = Math.random() * H; }
+        else if (edge === 2) { x = Math.random() * W; y = H + 18; }
+        else { x = -18; y = Math.random() * H; }
+        const tank = caWave >= 2 && Math.random() < 0.3;
+        caEnemies.push({
+          x, y,
+          r: tank ? 18 : 14,
+          hp: tank ? 2 : 1,
+          maxHp: tank ? 2 : 1,
+          speed: (tank ? 1.05 : 1.5) + Math.min(1.6, caWave * 0.14),
+          icon: tank ? '👾' : '🤖',
+        });
+      }
+
+      function loopArena() {
+        if (!caRunning || !caCtx || !caCanvas) return;
+        caTick++;
+        const W = caCanvas.width, H = caCanvas.height;
+
+        // Tactical grid background
+        caCtx.fillStyle = '#070b14';
+        caCtx.fillRect(0, 0, W, H);
+        caCtx.strokeStyle = 'rgba(56,189,248,0.10)';
+        for (let x = 0; x < W; x += 40) { caCtx.beginPath(); caCtx.moveTo(x, 0); caCtx.lineTo(x, H); caCtx.stroke(); }
+        for (let y = 0; y < H; y += 40) { caCtx.beginPath(); caCtx.moveTo(0, y); caCtx.lineTo(W, y); caCtx.stroke(); }
+
+        // Player movement (WASD / Arrow keys)
+        let mx = 0, my = 0;
+        if (caKeys['w'] || caKeys['arrowup']) my -= 1;
+        if (caKeys['s'] || caKeys['arrowdown']) my += 1;
+        if (caKeys['a'] || caKeys['arrowleft']) mx -= 1;
+        if (caKeys['d'] || caKeys['arrowright']) mx += 1;
+        if (mx || my) {
+          const ml = Math.hypot(mx, my);
+          caPlayer.x = Math.max(18, Math.min(W - 18, caPlayer.x + (mx / ml) * 3.6));
+          caPlayer.y = Math.max(18, Math.min(H - 18, caPlayer.y + (my / ml) * 3.6));
+        }
+
+        // Spawn wave drones
+        if (caSpawned < caWaveTarget && caTick % Math.max(20, 48 - caWave * 4) === 0) {
+          spawnDrone();
+          caSpawned++;
+        } else if (caSpawned >= caWaveTarget && caEnemies.length === 0) {
+          caWave++;
+          caSpawned = 0;
+          caWaveTarget = 5 + caWave * 2;
+          caHP = Math.min(100, caHP + 15);
+          addXP(25);
+          updateArenaStats();
+        }
+
+        // Aim line
+        caCtx.strokeStyle = 'rgba(56,189,248,0.35)';
+        caCtx.setLineDash([4, 6]);
+        caCtx.beginPath(); caCtx.moveTo(caPlayer.x, caPlayer.y); caCtx.lineTo(caAim.x, caAim.y); caCtx.stroke();
+        caCtx.setLineDash([]);
+
+        // Bullets
+        for (let i = caBullets.length - 1; i >= 0; i--) {
+          const b = caBullets[i];
+          b.x += b.vx; b.y += b.vy; b.life--;
+          caCtx.fillStyle = '#38bdf8';
+          caCtx.beginPath(); caCtx.arc(b.x, b.y, 4, 0, Math.PI * 2); caCtx.fill();
+          if (b.life <= 0 || b.x < -10 || b.x > W + 10 || b.y < -10 || b.y > H + 10) caBullets.splice(i, 1);
+        }
+
+        // Drones
+        caCtx.textAlign = 'center';
+        caCtx.textBaseline = 'middle';
+        for (let i = caEnemies.length - 1; i >= 0; i--) {
+          const en = caEnemies[i];
+          const dx = caPlayer.x - en.x, dy = caPlayer.y - en.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          en.x += (dx / dist) * en.speed;
+          en.y += (dy / dist) * en.speed;
+          caCtx.font = `${en.r * 1.7}px sans-serif`;
+          caCtx.fillText(en.icon, en.x, en.y);
+          if (en.hp < en.maxHp) {
+            caCtx.fillStyle = '#f43f5e';
+            caCtx.fillRect(en.x - 12, en.y - en.r - 8, 24 * (en.hp / en.maxHp), 4);
+          }
+
+          // Bullet hits
+          let destroyed = false;
+          for (let j = caBullets.length - 1; j >= 0; j--) {
+            const b = caBullets[j];
+            if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 5) {
+              caBullets.splice(j, 1);
+              en.hp--;
+              for (let s = 0; s < 6; s++) {
+                caSparks.push({ x: en.x, y: en.y, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, life: 16, c: '#38bdf8' });
+              }
+              if (en.hp <= 0) {
+                caScore += en.maxHp * 10;
+                addXP(10);
+                updateArenaStats();
+                caEnemies.splice(i, 1);
+                destroyed = true;
+              }
+              break;
+            }
+          }
+          if (destroyed) continue;
+
+          // Hits player
+          if (dist < en.r + caPlayer.r) {
+            caHP -= 15;
+            caEnemies.splice(i, 1);
+            for (let s = 0; s < 8; s++) {
+              caSparks.push({ x: caPlayer.x, y: caPlayer.y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 18, c: '#f43f5e' });
+            }
+            updateArenaStats();
+          }
+        }
+
+        // Sparks
+        for (let i = caSparks.length - 1; i >= 0; i--) {
+          const sp = caSparks[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+          caCtx.fillStyle = sp.c;
+          caCtx.globalAlpha = Math.max(0, sp.life / 18);
+          caCtx.fillRect(sp.x, sp.y, 3, 3);
+          if (sp.life <= 0) caSparks.splice(i, 1);
+        }
+        caCtx.globalAlpha = 1;
+
+        // Player unit
+        caCtx.fillStyle = '#10b981';
+        caCtx.beginPath(); caCtx.arc(caPlayer.x, caPlayer.y, caPlayer.r, 0, Math.PI * 2); caCtx.fill();
+        caCtx.strokeStyle = '#ffffff'; caCtx.lineWidth = 2; caCtx.stroke();
+        // Player HP ring
+        caCtx.fillStyle = 'rgba(0,0,0,0.6)';
+        caCtx.fillRect(caPlayer.x - 18, caPlayer.y + 18, 36, 5);
+        caCtx.fillStyle = caHP > 40 ? '#10b981' : '#f43f5e';
+        caCtx.fillRect(caPlayer.x - 18, caPlayer.y + 18, 36 * Math.max(0, caHP / 100), 5);
+
+        if (caHP <= 0) {
+          caRunning = false;
+          caCtx.fillStyle = 'rgba(0,0,0,0.75)';
+          caCtx.fillRect(0, 0, W, H);
+          caCtx.fillStyle = '#ffffff';
+          caCtx.font = 'bold 28px sans-serif';
+          caCtx.fillText(`Mission Over! Score: ${caScore}`, W / 2, H / 2 - 8);
+          caCtx.fillStyle = '#38bdf8';
+          caCtx.font = '15px sans-serif';
+          caCtx.fillText(`Reached Wave ${caWave} — Click "Start Arena" to play again!`, W / 2, H / 2 + 24);
+          return;
+        }
+        requestAnimationFrame(loopArena);
+      }
+
       renderFunnyQ();
       updateXPUI();
     })();
