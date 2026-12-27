@@ -72,13 +72,13 @@
         />
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight truncate">De Tech</span>
-            <span id="brand-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span class="font-bold text-base sm:text-lg tracking-tight whitespace-nowrap shrink-0">De Tech</span>
+            <span id="brand-badge" class="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               <span data-i18n="badge">ከስህተቱ የሚማር AI</span>
             </span>
           </div>
-          <p data-i18n="tagline" class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">ለተማሪዎች የተዘጋጀ የጥናት ረዳት</p>
+          <p data-i18n="tagline" class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden lg:block">ለተማሪዎች የተዘጋጀ የጥናት ረዳት</p>
         </div>
       </div>
 
@@ -1780,6 +1780,7 @@ ${q.exp}`,
         return 99 + Math.floor(xp / 2);
       }
 
+      window.detechShowToast = showToast;
       function showToast(message, tone = 'emerald') {
         const container = document.getElementById('toast-container');
         const el = document.createElement('div');
@@ -2183,12 +2184,19 @@ ${q.exp}`,
                 subject: target.subject || 'General',
                 suggestedHint: target.suggestedHint || ''
               });
+            } else if (btn.dataset.action === 'speak') {
+              if (typeof window.detechSpeak === 'function') {
+                window.detechSpeak(target.text, btn);
+              }
             }
           });
         });
 
         lucide.createIcons();
         container.scrollTop = container.scrollHeight;
+        if (typeof window.detechOnChatRendered === 'function') {
+          window.detechOnChatRendered(state.messages);
+        }
       }
 
       // Shared free AI proxy (detech-worker-proxy) — works on all browsers without user API key
@@ -2381,7 +2389,8 @@ ${q.exp}`,
         const localRes = findAnswer(question);
         const cfg = loadAIConfig();
         const replyInAmharic = detectAmharic(question) || state.lang === 'am';
-        const isExactLocal = localRes.source === 'learned' || localRes.source === 'math' || localRes.source === 'calculator';
+        const isPureGreeting = /^(hi|hey|hello|heya|yo|good\s*(morning|afternoon|evening)|selam|salam|ሰላም|ሃይ|ሀይ|እንደምን|እንዴት\s*ነህ|እንዴት\s*ነሽ)[\s!?.,]*$/i.test(question.trim());
+        const isExactLocal = localRes.source === 'learned' || localRes.source === 'math' || localRes.source === 'calculator' || isPureGreeting;
         const wantOnlineAI = navigator.onLine && cfg.provider !== 'offline' && !isExactLocal;
 
         if (wantOnlineAI) {
@@ -3104,8 +3113,16 @@ ${q.exp}`,
             const voices = window.speechSynthesis.getVoices() || [];
             const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(isAm ? 'am' : 'en'));
             if (match) utter.voice = match;
-            utter.onend = () => resolve(true);
-            utter.onerror = () => resolve(false);
+            let done = false;
+            const finish = (ok) => {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              resolve(ok);
+            };
+            const timer = setTimeout(() => finish(true), 25000);
+            utter.onend = () => finish(true);
+            utter.onerror = () => finish(false);
             window.speechSynthesis.speak(utter);
           } catch (e) {
             resolve(false);
@@ -3117,13 +3134,24 @@ ${q.exp}`,
         return new Promise((resolve) => {
           try {
             const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${encodeURIComponent(chunk)}`;
-            const a = new Audio(url);
+            const a = new Audio();
+            a.referrerPolicy = 'no-referrer';
+            a.preload = 'auto';
+            a.src = url;
             currentAudio = a;
-            a.onended = () => resolve(true);
-            a.onerror = () => resolve(false);
+            let done = false;
+            const finish = (ok) => {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              resolve(ok);
+            };
+            const timer = setTimeout(() => finish(false), 18000);
+            a.onended = () => finish(true);
+            a.onerror = () => finish(false);
             const pr = a.play();
             if (pr && typeof pr.catch === 'function') {
-              pr.catch(() => resolve(false));
+              pr.catch(() => finish(false));
             }
           } catch (e) {
             resolve(false);
@@ -3162,10 +3190,48 @@ ${q.exp}`,
 
         // 3. Final fallback to native speechSynthesis with any available voice
         const ok2 = await playNativeTTS(text, isAm);
-        if (!ok2 && typeof showToast === 'function') {
-          showToast('ድምጹን ማጫወት አልተቻለም — ኢንተርኔት ወይም የስልክ/ፒሲ ድምጽ ያረጋግጡ', 'amber');
+        if (!ok2 && typeof window.detechShowToast === 'function') {
+          window.detechShowToast('ድምጹን ማጫወት አልተቻለም — ኢንተርኔት ወይም የስልክ/ፒሲ ድምጽ ያረጋግጡ', 'amber');
         }
       }
+
+      let activeSpeakBtn = null;
+      window.detechSpeak = async function (rawText, btn) {
+        if (btn && activeSpeakBtn === btn && (currentAudio || (window.speechSynthesis && window.speechSynthesis.speaking))) {
+          stopAllSpeech();
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = btn.dataset.origLabel || 'ስማ';
+          activeSpeakBtn = null;
+          return;
+        }
+        if (activeSpeakBtn) {
+          const oldSp = activeSpeakBtn.querySelector('span');
+          if (oldSp) oldSp.textContent = activeSpeakBtn.dataset.origLabel || 'ስማ';
+        }
+        activeSpeakBtn = btn || null;
+        if (btn) {
+          const sp = btn.querySelector('span');
+          if (sp) {
+            if (!btn.dataset.origLabel) btn.dataset.origLabel = sp.textContent;
+            sp.textContent = 'አቁም';
+          }
+        }
+        await speakText(rawText);
+        if (activeSpeakBtn === btn && btn) {
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = btn.dataset.origLabel || 'ስማ';
+          activeSpeakBtn = null;
+        }
+      };
+
+      window.detechOnChatRendered = function (messages) {
+        if (!autoSpeak || !Array.isArray(messages) || !messages.length) return;
+        const last = messages[messages.length - 1];
+        if (last && last.role === 'ai' && last.id !== lastSpokenId && Date.now() - (last.timestamp || 0) < 12000) {
+          lastSpokenId = last.id;
+          speakText(last.text);
+        }
+      };
 
       function updateAutoSpeakUI() {
         const btn = document.getElementById('auto-speak-btn');
@@ -3184,23 +3250,14 @@ ${q.exp}`,
           localStorage.setItem(AUTO_SPEAK_KEY, autoSpeak ? 'on' : 'off');
           if (!autoSpeak) stopAllSpeech();
           updateAutoSpeakUI();
-          if (typeof showToast === 'function') {
-            showToast(autoSpeak ? '🔊 መልሶች በድምጽ ይነበባሉ!' : '🔇 ድምጽ ቆሟል', autoSpeak ? 'emerald' : 'slate');
+          if (typeof window.detechShowToast === 'function') {
+            window.detechShowToast(autoSpeak ? '🔊 መልሶች በድምጽ ይነበባሉ!' : '🔇 ድምጽ ቆሟል', autoSpeak ? 'emerald' : 'slate');
           }
         });
         updateAutoSpeakUI();
       }
 
-      // Per-message Speak button handler (event delegation)
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action="speak"]');
-        if (!btn) return;
-        const id = btn.getAttribute('data-id');
-        if (typeof state !== 'undefined' && Array.isArray(state.messages)) {
-          const msg = state.messages.find(m => m.id === id);
-          if (msg && msg.text) speakText(msg.text);
-        }
-      });
+      // Per-message Speak button handled directly inside main app script via window.detechSpeak
 
       // Auto-speak newest AI message when added
       if (typeof renderChat === 'function') {
@@ -3226,7 +3283,7 @@ ${q.exp}`,
         let listening = false;
         btn.addEventListener('click', () => {
           if (!SpeechRec) {
-            if (typeof showToast === 'function') showToast('ይህ ብራውዘር Voice Recognition አይደግፍም — Chrome/Edge ይጠቀሙ', 'amber');
+            if (typeof window.detechShowToast === 'function') window.detechShowToast('ይህ ብራውዘር Voice Recognition አይደግፍም — Chrome/Edge ይጠቀሙ', 'amber');
             return;
           }
           if (listening && rec) {
@@ -3239,7 +3296,7 @@ ${q.exp}`,
           rec.maxAlternatives = 1;
           listening = true;
           btn.classList.add('ring-2', 'ring-rose-500', 'bg-rose-500/20', 'text-rose-500');
-          if (typeof showToast === 'function') showToast('🎤 እየሰማሁ ነው... ይናገሩ!', 'indigo');
+          if (typeof window.detechShowToast === 'function') window.detechShowToast('🎤 እየሰማሁ ነው... ይናገሩ!', 'indigo');
 
           rec.onresult = (ev) => {
             let txt = '';
@@ -3254,7 +3311,7 @@ ${q.exp}`,
             }
           };
           rec.onerror = () => {
-            if (typeof showToast === 'function') showToast('ድምጹን መስማት አልተቻለም — ማይክሮፎን ፍቃድ ያረጋግጡ', 'amber');
+            if (typeof window.detechShowToast === 'function') window.detechShowToast('ድምጹን መስማት አልተቻለም — ማይክሮፎን ፍቃድ ያረጋግጡ', 'amber');
           };
           rec.onend = () => {
             listening = false;
